@@ -7,11 +7,11 @@
   <title>Task Hub</title>
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
-  <link rel="stylesheet" href="/assets/task-hub-v2.css">
+  <link rel="stylesheet" href="/assets/task-hub-v3.css">
   <script src="/assets/markdown-it-15.1.0.js" defer></script>
-  <script src="/assets/task-hub-markdown-v2.js" defer></script>
-  <script src="/assets/task-hub-auth-v2.js" defer></script>
-  <script src="/assets/task-hub-v2.js" defer></script>
+  <script src="/assets/task-hub-markdown-v3.js" defer></script>
+  <script src="/assets/task-hub-auth-v3.js" defer></script>
+  <script src="/assets/task-hub-v3.js" defer></script>
 </head>
 <body>
   <section id="portal-login" class="login-screen">
@@ -52,6 +52,7 @@
           <button type="button" class="stat" data-filter="queued" aria-pressed="false"><span><i class="dot queued"></i> Queued</span><strong id="count-queued">—</strong></button>
           <button type="button" class="stat" data-filter="running" aria-pressed="false"><span><i class="dot running"></i> In progress</span><strong id="count-running">—</strong></button>
           <button type="button" class="stat" data-filter="history" aria-pressed="false"><span><i class="dot done"></i> History</span><strong id="count-history">—</strong></button>
+          <button type="button" class="stat" data-filter="suggested" aria-pressed="false"><span><i class="dot suggested"></i> Suggestions</span><strong id="count-suggested">—</strong></button>
         </div>
         <div class="task-layout" id="task-layout">
           <section class="panel" aria-labelledby="task-list-heading">
