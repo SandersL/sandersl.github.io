@@ -4,8 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codex Task Hub</title>
+<meta name="color-scheme" content="dark">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#14213a;font:16px/1.5 system-ui,sans-serif}main{width:min(100% - 32px,640px);margin:clamp(32px,10vh,100px) auto;padding:clamp(22px,6vw,48px);background:white;border:1px solid #dbe4f2;border-radius:24px}h1{font-size:clamp(2rem,7vw,3.25rem);line-height:1.1;letter-spacing:-.05em;margin:0}p{color:#50617d;margin:12px 0 28px}nav{display:grid;gap:10px}a{padding:14px 16px;text-decoration:none;font-weight:650;border:1px solid #dbe4f2;border-radius:10px;color:#183881;display:flex;justify-content:space-between;gap:12px}a:first-child{background:#244fc4;color:#fff;border-color:#244fc4}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #5280f7;outline-offset:3px}
+  :root {
+    color-scheme: dark;
+    background: #0b1018;
+    color: #e3eaf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  main {
+    width: min(100% - 32px, 640px);
+    margin: clamp(32px, 10vh, 100px) auto;
+    padding: clamp(22px, 6vw, 48px);
+    background: #141d29;
+    border: 1px solid #2b3b52;
+    border-radius: 24px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.05em;
+  }
+  p { margin: 12px 0 28px; color: #a7b7cf; }
+  nav { display: grid; gap: 10px; }
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #354963;
+    border-radius: 10px;
+    background: #182333;
+    color: #c4d5f2;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  a:first-child {
+    border-color: #49699c;
+    background: #233b64;
+    color: #deebff;
+  }
+  a:hover { background: #21314a; text-decoration: underline; }
+  a:first-child:hover { background: #2d4975; }
+  a:focus-visible { outline: 3px solid #8bbaff; outline-offset: 3px; }
 </style>
 </head>
 <body>
