@@ -1,5 +1,102 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
-<meta http-equiv="refresh" content="0; url=https://187.124.55.107/?view=agents"><title>Agents · Task Hub</title></head>
-<body><main><h1>Agents · Task Hub</h1><p><a href="https://187.124.55.107/?view=agents" rel="noreferrer">Open agents in the private dashboard</a></p></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Task Hub</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="/assets/task-hub-v1.css">
+  <script src="/assets/task-hub-auth-v1.js" defer></script>
+  <script src="/assets/task-hub-v1.js" defer></script>
+</head>
+<body>
+  <section id="portal-login" class="login-screen">
+    <main class="login-card">
+      <div class="brand" aria-label="Task Hub"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></div>
+      <h1>Sign in</h1>
+      <p>Access your private tasks and agents.</p>
+      <form id="portal-login-form" method="post">
+        <label for="portal-username">Username</label>
+        <input id="portal-username" name="username" autocomplete="username" required autofocus>
+        <label for="portal-password">Password</label>
+        <input id="portal-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <p id="portal-login-error" class="form-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </main>
+  </section>
+  <div class="layout" hidden>
+    <aside class="sidebar" aria-label="Workspace">
+      <a class="brand" href="/" aria-label="Task Hub home"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></a>
+      <nav aria-label="Dashboard" class="navigation">
+        <button type="button" class="nav-button" data-page="tasks" aria-current="page"><span aria-hidden="true">▤</span> Tasks</button>
+        <button type="button" class="nav-button" data-page="agents"><span aria-hidden="true">✳</span> Agents</button>
+      </nav>
+      <div class="sidebar-footer">
+        <p class="worker-state"><span class="dot" id="worker-dot"></span><span id="worker-label">Checking worker…</span></p>
+        <button type="button" class="nav-button sign-out" id="logout"><span aria-hidden="true">↪</span> Sign out</button>
+      </div>
+    </aside>
+    <main class="workspace" id="workspace" tabindex="-1">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="tasks-page" aria-labelledby="tasks-heading">
+        <header class="page-header">
+          <div><h1 id="tasks-heading">Tasks</h1><p>Queue work, follow progress, and review what your agents deliver.</p></div>
+          <button type="button" class="primary" id="new-task"><span aria-hidden="true">＋</span> New task</button>
+        </header>
+        <div class="stats" aria-label="Task totals">
+          <button type="button" class="stat" data-filter="queued" aria-pressed="false"><span><i class="dot queued"></i> Queued</span><strong id="count-queued">—</strong></button>
+          <button type="button" class="stat" data-filter="running" aria-pressed="false"><span><i class="dot running"></i> In progress</span><strong id="count-running">—</strong></button>
+          <button type="button" class="stat" data-filter="history" aria-pressed="false"><span><i class="dot done"></i> History</span><strong id="count-history">—</strong></button>
+        </div>
+        <div class="task-layout" id="task-layout">
+          <section class="panel" aria-labelledby="task-list-heading">
+            <div class="panel-header"><h2 id="task-list-heading">All tasks</h2><button type="button" id="clear-filter" class="quiet" hidden>Clear filter</button></div>
+            <div class="task-list" id="task-list" aria-busy="true"><p class="empty">Loading tasks…</p></div>
+          </section>
+          <section class="panel detail" id="task-detail" aria-label="Task details" hidden></section>
+        </div>
+      </section>
+      <section id="agents-page" aria-labelledby="agents-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="agents-heading">Agents</h1><p>See what each agent can do and add specialists for your work.</p></div>
+          <button type="button" class="primary" id="new-agent"><span aria-hidden="true">＋</span> New agent</button>
+        </header>
+        <div class="agent-grid" id="agent-list" aria-busy="true"><p class="empty">Loading agents…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
+    <form id="task-form">
+      <div class="dialog-header"><h2 id="task-dialog-heading">New task</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <label for="task-title">Title</label>
+      <input id="task-title" name="title" required maxlength="140" placeholder="Draft a client update" autofocus>
+      <label for="task-description">Instructions</label>
+      <textarea id="task-description" name="description" rows="5" required maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
+      <label for="task-agent">Agent</label>
+      <select id="task-agent" name="agent"><option value="auto">Auto · let the coordinator decide</option></select>
+      <label for="task-attachments">Reference files <span class="muted">(optional)</span></label>
+      <input type="file" id="task-attachments" name="attachments" multiple accept=".txt,.md,.csv,.json,.tsv" aria-describedby="task-attachments-help">
+      <small id="task-attachments-help">Up to four text files, 64 KiB combined.</small>
+      <p class="form-error" id="task-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Queue task</button></div>
+    </form>
+  </dialog>
+  <dialog id="agent-dialog" aria-labelledby="agent-dialog-heading">
+    <form id="agent-form">
+      <div class="dialog-header"><h2 id="agent-dialog-heading">New agent</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <label for="agent-name">Name</label><input id="agent-name" name="name" maxlength="80" required placeholder="Project planner" autofocus>
+      <label for="agent-id">ID</label><input id="agent-id" name="id" minlength="2" maxlength="40" required pattern="[a-z](?:[a-z0-9]|-)+" placeholder="project-planner" aria-describedby="agent-id-help"><small id="agent-id-help">Start with a lowercase letter. Use letters, numbers, and hyphens.</small>
+      <label for="agent-description">Description</label><input id="agent-description" name="description" maxlength="240" required placeholder="Breaks down projects into clear, actionable steps.">
+      <label for="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" rows="5" required maxlength="12000" placeholder="Describe this agent’s role and how it should do the work."></textarea>
+      <label for="agent-skills">Skills <span class="muted">(optional)</span></label><input id="agent-skills" name="skills" maxlength="400" placeholder="Scheduling, meeting briefs">
+      <small>Separate skills with commas.</small>
+      <p class="form-error" id="agent-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Create agent</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
