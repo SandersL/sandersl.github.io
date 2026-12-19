@@ -7,11 +7,11 @@
   <title>Task Hub</title>
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
-  <link rel="stylesheet" href="/assets/task-hub-v4.css">
+  <link rel="stylesheet" href="/assets/task-hub-v5.css">
   <script src="/assets/markdown-it-15.1.0.js" defer></script>
-  <script src="/assets/task-hub-markdown-v4.js" defer></script>
-  <script src="/assets/task-hub-auth-v4.js" defer></script>
-  <script src="/assets/task-hub-v4.js" defer></script>
+  <script src="/assets/task-hub-markdown-v5.js" defer></script>
+  <script src="/assets/task-hub-auth-v5.js" defer></script>
+  <script src="/assets/task-hub-v5.js" defer></script>
 </head>
 <body>
   <section id="portal-login" class="login-screen">
@@ -33,10 +33,12 @@
     <aside class="sidebar" aria-label="Workspace">
       <a class="brand" href="/" aria-label="Task Hub home"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></a>
       <nav aria-label="Dashboard" class="navigation">
-        <button type="button" class="nav-button" data-page="tasks" aria-current="page"><span aria-hidden="true">▤</span> Tasks</button>
-        <button type="button" class="nav-button" data-page="activity"><span aria-hidden="true">◷</span> Activity</button>
-        <button type="button" class="nav-button" data-page="agents"><span aria-hidden="true">✳</span> Agents</button>
+        <button type="button" class="nav-button" data-page="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg>Chat</button>
+        <button type="button" class="nav-button" data-page="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>Tasks</button>
+        <button type="button" class="nav-button" data-page="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button>
+        <button type="button" class="nav-button" data-page="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Agents</button>
       </nav>
+      <section id="recent-chats" hidden><h2>Recent chats</h2><div id="chat-list"></div></section>
       <div class="sidebar-footer">
         <p class="worker-state"><span class="dot" id="worker-dot"></span><span id="worker-label">Checking worker…</span></p>
         <button type="button" class="nav-button sign-out" id="logout"><span aria-hidden="true">↪</span> Sign out</button>
@@ -44,7 +46,55 @@
     </aside>
     <main class="workspace" id="workspace" tabindex="-1">
       <p id="notice" class="notice" role="status" hidden></p>
-      <section id="tasks-page" aria-labelledby="tasks-heading">
+      <section id="chat-page" aria-labelledby="chat-heading" class="is-new">
+        <header class="chat-header">
+          <h1 id="chat-heading">Coordinator</h1>
+          <select id="chat-picker" aria-label="Recent chats" hidden></select>
+          <button type="button" class="secondary" id="new-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+        </header>
+        <div id="conversation" tabindex="0" aria-label="Conversation" role="region" hidden><div id="messages"></div></div>
+        <div class="chat-center">
+          <div class="welcome">
+            <svg class="orbit" viewBox="-50 -50 100 100" aria-hidden="true">
+              <defs><linearGradient id="glow" gradientTransform="rotate(45)"><stop stop-color="#80efe0"/><stop offset="1" stop-color="#9688ff"/></linearGradient>
+                <ellipse id="ring" rx="22" ry="43"/></defs>
+              <g stroke="url(#glow)" fill="none" stroke-width="2">
+                <use href="#ring" transform="rotate(0)"/>
+                <use href="#ring" transform="rotate(15)"/>
+                <use href="#ring" transform="rotate(30)"/>
+                <use href="#ring" transform="rotate(45)"/>
+                <use href="#ring" transform="rotate(60)"/>
+                <use href="#ring" transform="rotate(75)"/>
+                <use href="#ring" transform="rotate(90)"/>
+                <use href="#ring" transform="rotate(105)"/>
+                <use href="#ring" transform="rotate(120)"/>
+                <use href="#ring" transform="rotate(135)"/>
+                <use href="#ring" transform="rotate(150)"/>
+                <use href="#ring" transform="rotate(165)"/>
+              </g>
+            </svg>
+            <h2>What should we work on?</h2>
+            <p>Send a task and I’ll assign agents and bring the results back here.</p>
+          </div>
+          <form id="chat-form">
+            <textarea id="chat-message" rows="2" maxlength="16000" aria-label="Message the coordinator" placeholder="Describe a task or ask a question…" required></textarea>
+            <div class="composer-footer">
+              <label title="Let the coordinator plan and queue up to eight linked tasks"><input id="chat-split" type="checkbox">Split into tasks</label>
+              <button type="submit" id="chat-send" aria-label="Send and queue task" title="Send and queue task" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </form>
+          <p id="chat-error" class="form-error" role="alert" hidden></p>
+          <p id="chat-hint">Each message creates a task. Start a new chat for independent work.</p>
+          <div class="starters">
+            <button type="button" data-prompt="Break this project into milestones and give me the first three steps.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Plan a project</button>
+            <button type="button" data-prompt="Draft a concise message based on these notes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg>Draft a message</button>
+            <button type="button" data-prompt="Review this code for bugs and suggest fixes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Review code</button>
+          </div>
+        </div>
+      </section>
+      <section id="tasks-page" aria-labelledby="tasks-heading" hidden>
         <header class="page-header">
           <div><h1 id="tasks-heading">Tasks</h1><p>Queue work, follow progress, and review what your agents deliver.</p></div>
           <button type="button" class="primary" id="new-task"><span aria-hidden="true">＋</span> New task</button>
@@ -99,6 +149,10 @@
       <textarea id="task-description" name="description" rows="5" required maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
       <label for="task-agent">Agent</label>
       <select id="task-agent" name="agent"><option value="auto">Auto · let the coordinator decide</option></select>
+      <details id="dependencies"><summary>Depends on <span id="dependency-count">(optional)</span></summary>
+        <small>Wait for up to eight tasks and use their results.</small>
+        <div id="dependency-list"></div>
+      </details>
       <label for="task-attachments">Reference files <span class="muted">(optional)</span></label>
       <input type="file" id="task-attachments" name="attachments" multiple accept=".txt,.md,.csv,.json,.tsv" aria-describedby="task-attachments-help">
       <small id="task-attachments-help">Up to four text files, 64 KiB combined.</small>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Task Hub</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="/assets/task-hub-v5.css">
+  <script src="/assets/markdown-it-15.1.0.js" defer></script>
+  <script src="/assets/task-hub-markdown-v5.js" defer></script>
+  <script src="/assets/task-hub-auth-v5.js" defer></script>
+  <script src="/assets/task-hub-v5.js" defer></script>
+</head>
+<body>
+  <section id="portal-login" class="login-screen">
+    <main class="login-card">
+      <div class="brand" aria-label="Task Hub"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></div>
+      <h1>Sign in</h1>
+      <p>Access your private tasks and agents.</p>
+      <form id="portal-login-form" method="post">
+        <label for="portal-username">Username</label>
+        <input id="portal-username" name="username" autocomplete="username" required autofocus>
+        <label for="portal-password">Password</label>
+        <input id="portal-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <p id="portal-login-error" class="form-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </main>
+  </section>
+  <div class="layout" hidden>
+    <aside class="sidebar" aria-label="Workspace">
+      <a class="brand" href="/" aria-label="Task Hub home"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></a>
+      <nav aria-label="Dashboard" class="navigation">
+        <button type="button" class="nav-button" data-page="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg>Chat</button>
+        <button type="button" class="nav-button" data-page="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>Tasks</button>
+        <button type="button" class="nav-button" data-page="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button>
+        <button type="button" class="nav-button" data-page="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Agents</button>
+      </nav>
+      <section id="recent-chats" hidden><h2>Recent chats</h2><div id="chat-list"></div></section>
+      <div class="sidebar-footer">
+        <p class="worker-state"><span class="dot" id="worker-dot"></span><span id="worker-label">Checking worker…</span></p>
+        <button type="button" class="nav-button sign-out" id="logout"><span aria-hidden="true">↪</span> Sign out</button>
+      </div>
+    </aside>
+    <main class="workspace" id="workspace" tabindex="-1">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="chat-page" aria-labelledby="chat-heading" class="is-new">
+        <header class="chat-header">
+          <h1 id="chat-heading">Coordinator</h1>
+          <select id="chat-picker" aria-label="Recent chats" hidden></select>
+          <button type="button" class="secondary" id="new-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+        </header>
+        <div id="conversation" tabindex="0" aria-label="Conversation" role="region" hidden><div id="messages"></div></div>
+        <div class="chat-center">
+          <div class="welcome">
+            <svg class="orbit" viewBox="-50 -50 100 100" aria-hidden="true">
+              <defs><linearGradient id="glow" gradientTransform="rotate(45)"><stop stop-color="#80efe0"/><stop offset="1" stop-color="#9688ff"/></linearGradient>
+                <ellipse id="ring" rx="22" ry="43"/></defs>
+              <g stroke="url(#glow)" fill="none" stroke-width="2">
+                <use href="#ring" transform="rotate(0)"/>
+                <use href="#ring" transform="rotate(15)"/>
+                <use href="#ring" transform="rotate(30)"/>
+                <use href="#ring" transform="rotate(45)"/>
+                <use href="#ring" transform="rotate(60)"/>
+                <use href="#ring" transform="rotate(75)"/>
+                <use href="#ring" transform="rotate(90)"/>
+                <use href="#ring" transform="rotate(105)"/>
+                <use href="#ring" transform="rotate(120)"/>
+                <use href="#ring" transform="rotate(135)"/>
+                <use href="#ring" transform="rotate(150)"/>
+                <use href="#ring" transform="rotate(165)"/>
+              </g>
+            </svg>
+            <h2>What should we work on?</h2>
+            <p>Send a task and I’ll assign agents and bring the results back here.</p>
+          </div>
+          <form id="chat-form">
+            <textarea id="chat-message" rows="2" maxlength="16000" aria-label="Message the coordinator" placeholder="Describe a task or ask a question…" required></textarea>
+            <div class="composer-footer">
+              <label title="Let the coordinator plan and queue up to eight linked tasks"><input id="chat-split" type="checkbox">Split into tasks</label>
+              <button type="submit" id="chat-send" aria-label="Send and queue task" title="Send and queue task" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </form>
+          <p id="chat-error" class="form-error" role="alert" hidden></p>
+          <p id="chat-hint">Each message creates a task. Start a new chat for independent work.</p>
+          <div class="starters">
+            <button type="button" data-prompt="Break this project into milestones and give me the first three steps.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Plan a project</button>
+            <button type="button" data-prompt="Draft a concise message based on these notes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg>Draft a message</button>
+            <button type="button" data-prompt="Review this code for bugs and suggest fixes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Review code</button>
+          </div>
+        </div>
+      </section>
+      <section id="tasks-page" aria-labelledby="tasks-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="tasks-heading">Tasks</h1><p>Queue work, follow progress, and review what your agents deliver.</p></div>
+          <button type="button" class="primary" id="new-task"><span aria-hidden="true">＋</span> New task</button>
+        </header>
+        <div class="stats" aria-label="Task totals">
+          <button type="button" class="stat" data-filter="queued" aria-pressed="false"><span><i class="dot queued"></i> Queued</span><strong id="count-queued">—</strong></button>
+          <button type="button" class="stat" data-filter="running" aria-pressed="false"><span><i class="dot running"></i> In progress</span><strong id="count-running">—</strong></button>
+          <button type="button" class="stat" data-filter="history" aria-pressed="false"><span><i class="dot done"></i> History</span><strong id="count-history">—</strong></button>
+          <button type="button" class="stat" data-filter="suggested" aria-pressed="false"><span><i class="dot suggested"></i> Suggestions</span><strong id="count-suggested">—</strong></button>
+        </div>
+        <div class="task-layout" id="task-layout">
+          <section class="panel" aria-labelledby="task-list-heading">
+            <div class="panel-header"><h2 id="task-list-heading">All tasks</h2><button type="button" id="clear-filter" class="quiet" hidden>Clear filter</button></div>
+            <div class="history-controls" id="history-controls" hidden>
+              <label>Agent<select id="history-agent"></select></label>
+              <label>Outcome<select id="history-status"><option value="">All outcomes</option><option value="done">Completed</option><option value="failed">Failed</option><option value="discarded">Discarded</option><option value="dismissed">Dismissed</option></select></label>
+            </div>
+            <div class="task-list" id="task-list" aria-busy="true"><p class="empty">Loading tasks…</p></div>
+          </section>
+          <section class="panel detail" id="task-detail" aria-label="Task details" hidden></section>
+        </div>
+      </section>
+      <section id="activity-page" aria-labelledby="activity-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="activity-heading">Agent activity</h1><p>Active assignments stay visible in every time range.</p></div>
+          <label class="range">Show activity from<select id="activity-hours">
+            <option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option>
+            <option value="168">Past 7 days</option><option value="720">Past 30 days</option><option value="0">All time</option>
+          </select></label>
+        </header>
+        <div class="activity-grid">
+          <section class="panel" aria-label="Agents by activity"><div class="panel-header"><h2>Agents</h2></div><div id="activity-agents"></div></section>
+          <section class="panel" aria-labelledby="activity-owner"><div class="panel-header"><h2 id="activity-owner">All agents</h2></div><div id="activity-feed"></div></section>
+        </div>
+      </section>
+      <section id="agents-page" aria-labelledby="agents-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="agents-heading">Agents</h1><p>See what each agent can do and add specialists for your work.</p></div>
+          <button type="button" class="primary" id="new-agent"><span aria-hidden="true">＋</span> New agent</button>
+        </header>
+        <div class="agent-grid" id="agent-list" aria-busy="true"><p class="empty">Loading agents…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
+    <form id="task-form">
+      <div class="dialog-header"><h2 id="task-dialog-heading">New task</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <label for="task-title">Title</label>
+      <input id="task-title" name="title" required maxlength="140" placeholder="Draft a client update" autofocus>
+      <label for="task-description">Instructions</label>
+      <textarea id="task-description" name="description" rows="5" required maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
+      <label for="task-agent">Agent</label>
+      <select id="task-agent" name="agent"><option value="auto">Auto · let the coordinator decide</option></select>
+      <details id="dependencies"><summary>Depends on <span id="dependency-count">(optional)</span></summary>
+        <small>Wait for up to eight tasks and use their results.</small>
+        <div id="dependency-list"></div>
+      </details>
+      <label for="task-attachments">Reference files <span class="muted">(optional)</span></label>
+      <input type="file" id="task-attachments" name="attachments" multiple accept=".txt,.md,.csv,.json,.tsv" aria-describedby="task-attachments-help">
+      <small id="task-attachments-help">Up to four text files, 64 KiB combined.</small>
+      <p class="form-error" id="task-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Queue task</button></div>
+    </form>
+  </dialog>
+  <dialog id="agent-dialog" aria-labelledby="agent-dialog-heading">
+    <form id="agent-form">
+      <div class="dialog-header"><h2 id="agent-dialog-heading">New agent</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <label for="agent-name">Name</label><input id="agent-name" name="name" maxlength="80" required placeholder="Project planner" autofocus>
+      <label for="agent-id">ID</label><input id="agent-id" name="id" minlength="2" maxlength="40" required pattern="[a-z](?:[a-z0-9]|-)+" placeholder="project-planner" aria-describedby="agent-id-help"><small id="agent-id-help">Start with a lowercase letter. Use letters, numbers, and hyphens.</small>
+      <label for="agent-description">Description</label><input id="agent-description" name="description" maxlength="240" required placeholder="Breaks down projects into clear, actionable steps.">
+      <label for="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" rows="5" required maxlength="12000" placeholder="Describe this agent’s role and how it should do the work."></textarea>
+      <label for="agent-skills">Skills <span class="muted">(optional)</span></label><input id="agent-skills" name="skills" maxlength="400" placeholder="Scheduling, meeting briefs">
+      <small>Separate skills with commas.</small>
+      <p class="form-error" id="agent-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Create agent</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
