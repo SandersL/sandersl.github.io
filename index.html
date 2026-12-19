@@ -7,11 +7,11 @@
   <title>Task Hub</title>
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
-  <link rel="stylesheet" href="/assets/task-hub-v3.css">
+  <link rel="stylesheet" href="/assets/task-hub-v4.css">
   <script src="/assets/markdown-it-15.1.0.js" defer></script>
-  <script src="/assets/task-hub-markdown-v3.js" defer></script>
-  <script src="/assets/task-hub-auth-v3.js" defer></script>
-  <script src="/assets/task-hub-v3.js" defer></script>
+  <script src="/assets/task-hub-markdown-v4.js" defer></script>
+  <script src="/assets/task-hub-auth-v4.js" defer></script>
+  <script src="/assets/task-hub-v4.js" defer></script>
 </head>
 <body>
   <section id="portal-login" class="login-screen">
@@ -34,6 +34,7 @@
       <a class="brand" href="/" aria-label="Task Hub home"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></a>
       <nav aria-label="Dashboard" class="navigation">
         <button type="button" class="nav-button" data-page="tasks" aria-current="page"><span aria-hidden="true">▤</span> Tasks</button>
+        <button type="button" class="nav-button" data-page="activity"><span aria-hidden="true">◷</span> Activity</button>
         <button type="button" class="nav-button" data-page="agents"><span aria-hidden="true">✳</span> Agents</button>
       </nav>
       <div class="sidebar-footer">
@@ -57,9 +58,26 @@
         <div class="task-layout" id="task-layout">
           <section class="panel" aria-labelledby="task-list-heading">
             <div class="panel-header"><h2 id="task-list-heading">All tasks</h2><button type="button" id="clear-filter" class="quiet" hidden>Clear filter</button></div>
+            <div class="history-controls" id="history-controls" hidden>
+              <label>Agent<select id="history-agent"></select></label>
+              <label>Outcome<select id="history-status"><option value="">All outcomes</option><option value="done">Completed</option><option value="failed">Failed</option><option value="discarded">Discarded</option><option value="dismissed">Dismissed</option></select></label>
+            </div>
             <div class="task-list" id="task-list" aria-busy="true"><p class="empty">Loading tasks…</p></div>
           </section>
           <section class="panel detail" id="task-detail" aria-label="Task details" hidden></section>
+        </div>
+      </section>
+      <section id="activity-page" aria-labelledby="activity-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="activity-heading">Agent activity</h1><p>Active assignments stay visible in every time range.</p></div>
+          <label class="range">Show activity from<select id="activity-hours">
+            <option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option>
+            <option value="168">Past 7 days</option><option value="720">Past 30 days</option><option value="0">All time</option>
+          </select></label>
+        </header>
+        <div class="activity-grid">
+          <section class="panel" aria-label="Agents by activity"><div class="panel-header"><h2>Agents</h2></div><div id="activity-agents"></div></section>
+          <section class="panel" aria-labelledby="activity-owner"><div class="panel-header"><h2 id="activity-owner">All agents</h2></div><div id="activity-feed"></div></section>
         </div>
       </section>
       <section id="agents-page" aria-labelledby="agents-heading" hidden>
