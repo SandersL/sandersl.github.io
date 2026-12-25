@@ -1,1 +1,42 @@
-# sandersl.github.io
+# Task Hub
+
+A static frontend for a private Task Hub worker. Sign in with your existing dashboard account. The first visit to this version may require signing in again to separate local workspaces by username.
+
+## Plan and assign work
+
+Open **Tasks → Board** to see planning, active work and delivered results together. Search text, filter by project, priority and agent, or sort by due date. Drag cards between available columns or use the move control on the card. On a phone, tap a column heading above the board to jump to it.
+
+- **My work** shows personal tasks. Choose **Me** in New task to keep the task in this browser. Tick the circle to finish it or reopen it. Personal tasks never enter the worker queue unless you explicitly change the assignee and queue the task.
+- **Agents** shows drafts and worker runs. Save a draft to Backlog or Ready. Choose **Queue task** to send it. Assign a specialist, let the coordinator decide, or select **All specialists** to confirm one run per assignable specialist. Automatic roles are excluded. The group receives only the selected references. After an interruption, open the remaining draft, check the queue for unconfirmed deliveries and reattach local files as needed.
+- **In progress** includes queued and running jobs. Their status comes from the worker. In **Review**, open new results and mark them reviewed, retry failures or decide on suggestions. Prior completed jobs start in Done. **Queue & history** preserves the original server list including discarded jobs.
+
+## Prompt agents and use notes
+
+In **Chat**, select a specialist for a direct task or use the coordinator for conversation and splitting work. Open a completed result and choose **Follow up** to use it as a dependency.
+
+Save Markdown notes under **Documents**. Search by project or contents, pin notes, preview Markdown and export individual files. Use a note in a task or prompt. **Agents → Default documents** preselects context for a particular agent. Review the document chips before sending. Removing a chip excludes that document for this submission.
+
+Tasks and direct specialist prompts accept up to four documents and text files totaling 64 KiB. Coordinator chat includes document text in the message, with a combined limit of 16,000 characters. Submitted copies remain in the worker's task history even if a local note is edited or deleted.
+
+## Habits and analytics
+
+In **Habits**, pick the days you want to repeat an action. Check it off today or use earlier weeks to record past days. Streaks count scheduled days. Changing the schedule recalculates past adherence, while keeping the recorded check-ins.
+
+In **Analytics**, select 7, 30 or 90 days. The task owner filter separates personal tasks and agent assignments. Open, overdue and due-today counts are current. Completion trends count personal tasks by completion time and each successful agent run by delivery time, including results awaiting review. The separate habit section compares check-ins with scheduled days through today.
+
+## Storage and backups
+
+The worker stores submitted jobs, chats, agents and results. This repository contains the frontend only. Personal tasks, drafts, labels, due dates, priority, review decisions, defaults, notes and habits use local storage for this browser profile and username. They do not automatically sync between devices. Local storage and backup files are plain text. Anyone with access to the browser profile may be able to read them. Use a private profile and keep sensitive information out of notes.
+
+Use **Backups → Download backup** before clearing site data or switching devices. Restoring a backup replaces local workspace data after confirmation. It does not change the worker queue. Keep backups out of this public repository.
+
+## Development
+
+All route copies of index.html must match the root page. The static assets have no build step. The integration test uses Node.js 20 or later, Playwright and Chrome. It loads local files and intercepts all browser requests with sample data.
+
+```sh
+npm install --no-save --package-lock=false playwright
+node _tests/dashboard.cjs
+```
+
+Set the SCREENSHOTS environment variable to a directory outside the repository to capture test previews. The checks cover sign-in, workspace isolation, task flows, partial submissions, context, chat, habit check-ins, analytics, backups and responsive layouts. Live worker operation requires the configured API and a valid session.

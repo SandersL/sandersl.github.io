@@ -8,10 +8,22 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
   <link rel="stylesheet" href="/assets/task-hub-v5.css">
+  <link rel="stylesheet" href="/assets/board-v6.css">
+  <link rel="stylesheet" href="/assets/documents-v6.css">
+  <link rel="stylesheet" href="/assets/prompts-v6.css">
+  <link rel="stylesheet" href="/assets/habits-v6.css">
+  <link rel="stylesheet" href="/assets/analytics-v6.css">
+  <link rel="stylesheet" href="/assets/workspace-v6.css">
   <script src="/assets/markdown-it-15.1.0.js" defer></script>
   <script src="/assets/task-hub-markdown-v5.js" defer></script>
-  <script src="/assets/task-hub-auth-v5.js" defer></script>
-  <script src="/assets/task-hub-v5.js" defer></script>
+  <script src="/assets/task-hub-auth-v6.js" defer></script>
+  <script src="/assets/workspace-v6.js" defer></script>
+  <script src="/assets/board-v6.js" defer></script>
+  <script src="/assets/documents-v6.js" defer></script>
+  <script src="/assets/habits-v6.js" defer></script>
+  <script src="/assets/analytics-v6.js" defer></script>
+  <script src="/assets/planner-v6.js" defer></script>
+  <script src="/assets/task-hub-v6.js" defer></script>
 </head>
 <body>
   <section id="portal-login" class="login-screen">
@@ -35,12 +47,16 @@
       <nav aria-label="Dashboard" class="navigation">
         <button type="button" class="nav-button" data-page="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg>Chat</button>
         <button type="button" class="nav-button" data-page="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>Tasks</button>
+        <button type="button" class="nav-button" data-page="documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6M8 13h8M8 17h5"/></svg>Documents</button>
+        <button type="button" class="nav-button" data-page="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Habits</button>
+        <button type="button" class="nav-button" data-page="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17M9 15v-4m5 4V5m5 10V8"/></svg>Analytics</button>
         <button type="button" class="nav-button" data-page="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button>
         <button type="button" class="nav-button" data-page="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Agents</button>
       </nav>
       <section id="recent-chats" hidden><h2>Recent chats</h2><div id="chat-list"></div></section>
       <div class="sidebar-footer">
         <p class="worker-state"><span class="dot" id="worker-dot"></span><span id="worker-label">Checking worker…</span></p>
+        <button type="button" class="nav-button" id="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Backups</button>
         <button type="button" class="nav-button sign-out" id="logout"><span aria-hidden="true">↪</span> Sign out</button>
       </div>
     </aside>
@@ -78,6 +94,7 @@
           </div>
           <form id="chat-form">
             <textarea id="chat-message" rows="2" maxlength="16000" aria-label="Message the coordinator" placeholder="Describe a task or ask a question…" required></textarea>
+            <div id="chat-context"></div>
             <div class="composer-footer">
               <label title="Let the coordinator plan and queue up to eight linked tasks"><input id="chat-split" type="checkbox">Split into tasks</label>
               <button type="submit" id="chat-send" aria-label="Send and queue task" title="Send and queue task" disabled>
@@ -96,16 +113,24 @@
       </section>
       <section id="tasks-page" aria-labelledby="tasks-heading" hidden>
         <header class="page-header">
-          <div><h1 id="tasks-heading">Tasks</h1><p>Queue work, follow progress, and review what your agents deliver.</p></div>
+          <div><h1 id="tasks-heading">Tasks</h1><p>Track your own work and delegate tasks to agents.</p></div>
           <button type="button" class="primary" id="new-task"><span aria-hidden="true">＋</span> New task</button>
         </header>
-        <div class="stats" aria-label="Task totals">
+        <div class="task-views">
+          <div class="segments" role="group" aria-label="Task view">
+            <button type="button" id="view-board" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Board</button>
+            <button type="button" id="view-list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>Queue &amp; history</button>
+          </div>
+          <span class="muted" id="local-hint">Personal tasks, drafts and board settings stay in this browser.</span>
+        </div>
+        <div id="board"></div>
+        <div class="stats" hidden aria-label="Task totals">
           <button type="button" class="stat" data-filter="queued" aria-pressed="false"><span><i class="dot queued"></i> Queued</span><strong id="count-queued">—</strong></button>
           <button type="button" class="stat" data-filter="running" aria-pressed="false"><span><i class="dot running"></i> In progress</span><strong id="count-running">—</strong></button>
           <button type="button" class="stat" data-filter="history" aria-pressed="false"><span><i class="dot done"></i> History</span><strong id="count-history">—</strong></button>
           <button type="button" class="stat" data-filter="suggested" aria-pressed="false"><span><i class="dot suggested"></i> Suggestions</span><strong id="count-suggested">—</strong></button>
         </div>
-        <div class="task-layout" id="task-layout">
+        <div class="task-layout" id="task-layout" hidden>
           <section class="panel" aria-labelledby="task-list-heading">
             <div class="panel-header"><h2 id="task-list-heading">All tasks</h2><button type="button" id="clear-filter" class="quiet" hidden>Clear filter</button></div>
             <div class="history-controls" id="history-controls" hidden>
@@ -117,6 +142,9 @@
           <section class="panel detail" id="task-detail" aria-label="Task details" hidden></section>
         </div>
       </section>
+      <section id="habits-page" aria-labelledby="habits-heading" hidden></section>
+      <section id="analytics-page" aria-labelledby="analytics-heading" hidden></section>
+      <section id="documents-page" aria-labelledby="documents-heading" hidden></section>
       <section id="activity-page" aria-labelledby="activity-heading" hidden>
         <header class="page-header">
           <div><h1 id="activity-heading">Agent activity</h1><p>Active assignments stay visible in every time range.</p></div>
@@ -140,24 +168,69 @@
     </main>
   </div>
 
+  <dialog id="context-dialog" aria-labelledby="context-heading">
+    <div class="dialog-header"><h2 id="context-heading">Agent context</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+    <p>These documents will be preselected for new tasks and prompts sent directly to this agent in this browser. You can remove them before sending.</p>
+    <div id="saved-context"></div>
+    <p class="form-error" id="context-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="button" class="primary" id="save-context">Save context</button></div>
+  </dialog>
+  <dialog id="inspect" aria-label="Task details"></dialog>
+  <datalist id="project-names"></datalist>
+  <dialog id="organize-dialog" aria-labelledby="organize-heading">
+    <form id="organize-form">
+      <div class="dialog-header"><h2 id="organize-heading">Organize task</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+      <label for="org-project">Project</label>
+      <input id="org-project" maxlength="60" list="project-names" placeholder="Choose or name a project">
+      <label for="org-priority">Priority</label>
+      <select id="org-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
+      <label for="org-due">Due date</label>
+      <input id="org-due" type="date">
+      <p class="form-error" id="org-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="backup-heading">
+    <div class="dialog-header"><h2 id="backup-heading">Workspace backups</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+    <p>Personal tasks, habits, documents, drafts and board settings are stored in this browser profile. They remain here after sign-out. Save a private copy before clearing browser data or switching devices.</p>
+    <p>Backups contain plain text. Agent runs and results stay on Task Hub.</p>
+    <button type="button" class="primary" id="backup-save">Download backup</button>
+    <hr>
+    <label for="backup-file">Restore a Task Hub backup</label>
+    <input type="file" id="backup-file" accept=".json,application/json">
+    <p id="backup-error" role="alert" class="form-error" hidden></p>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>Close</button><button type="button" class="primary" id="backup-restore">Restore</button></div>
+  </dialog>
   <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
     <form id="task-form">
       <div class="dialog-header"><h2 id="task-dialog-heading">New task</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <p class="muted" id="partial" hidden></p>
       <label for="task-title">Title</label>
       <input id="task-title" name="title" required maxlength="140" placeholder="Draft a client update" autofocus>
       <label for="task-description">Instructions</label>
-      <textarea id="task-description" name="description" rows="5" required maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
-      <label for="task-agent">Agent</label>
+      <textarea id="task-description" name="description" rows="4" maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
+      <label for="task-agent">Assign to</label>
       <select id="task-agent" name="agent"><option value="auto">Auto · let the coordinator decide</option></select>
+      <p id="assignment-hint" class="muted"></p>
+      <div class="plan-fields">
+        <label>Project<input id="task-project" maxlength="60" list="project-names" placeholder="Optional"></label>
+        <label>Priority<select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+        <label>Due date<input type="date" id="task-due"></label>
+      </div>
+      <div id="task-context"></div>
       <details id="dependencies"><summary>Depends on <span id="dependency-count">(optional)</span></summary>
         <small>Wait for up to eight tasks and use their results.</small>
         <div id="dependency-list"></div>
       </details>
-      <label for="task-attachments">Reference files <span class="muted">(optional)</span></label>
+      <details class="reference-files"><summary>Reference files <span id="file-count"></span></summary>
+      <label for="task-attachments" hidden>Reference files <span class="muted">(optional)</span></label>
       <input type="file" id="task-attachments" name="attachments" multiple accept=".txt,.md,.csv,.json,.tsv" aria-describedby="task-attachments-help">
-      <small id="task-attachments-help">Up to four text files, 64 KiB combined.</small>
+      <small id="task-attachments-help">Up to four text files, 64 KiB combined. Add files when queuing. Drafts save document links only.</small>
+      </details>
+      <div class="draft-fields"><label><span id="stage-label">Save draft to</span><select id="task-stage"><option value="backlog">Backlog</option><option value="ready">Ready</option></select></label>
+      <small>Only “Queue task” sends work to an agent.</small></div>
       <p class="form-error" id="task-form-error" role="alert" hidden></p>
-      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Queue task</button></div>
+      <div class="dialog-actions"><button type="button" id="remove-draft" class="quiet" hidden>Delete draft</button><button type="submit" id="save-draft" class="secondary">Save draft</button><button type="submit" id="queue-task" class="primary">Queue task</button></div>
     </form>
   </dialog>
   <dialog id="agent-dialog" aria-labelledby="agent-dialog-heading">

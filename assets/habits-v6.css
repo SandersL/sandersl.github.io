@@ -1,0 +1,111 @@
+#habits-page { container: habits / inline-size; min-width: 0; }
+#habits-page :is(button, input):disabled { opacity: .4; cursor: default; }
+#habits-page svg { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+#habits-page .icon-button { display: grid; place-items: center; min-width: 36px; min-height: 36px; padding: 6px; }
+#habit-summary {
+  display: flex; align-items: center; gap: 20px; padding: 17px 22px; margin-bottom: 24px;
+  background: linear-gradient(105deg, #182d37, var(--surface) 72%);
+}
+#habit-summary svg { color: var(--done); width: 72px; height: 72px; flex: none; }
+#habit-summary circle { stroke-width: 5px; }
+#habit-summary circle:first-child { stroke: #324858; }
+#habit-percent { stroke: none; fill: var(--text); font-size: .88rem; font-weight: 640; }
+#habit-count { font-size: 1.32rem; letter-spacing: -.025em; }
+#habit-hint, .habit-empty p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+.habit-tools, .habit-tabs, #habit-range { display: flex; align-items: center; }
+.habit-tools { justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.habit-tabs { gap: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 3px; }
+.habit-tabs button, #habit-presets button {
+  background: none; color: var(--muted); border: none; border-radius: 7px; padding: 7px 13px;
+  font-weight: 580; font-size: .86rem;
+}
+.habit-tabs button:hover, #habit-presets button:hover { color: var(--text); background: var(--raised); }
+.habit-tabs [aria-pressed=true], #habit-presets button[aria-pressed=true] { background: #253b5e; color: #d1e4ff; }
+#habit-range { gap: 5px; font-size: .88rem; }
+#habit-range button:disabled:hover { background: transparent; }
+#habit-today { padding: 6px 10px; }
+#habit-dates { color: #d1ddee; min-width: 114px; text-align: center; font-variant-numeric: tabular-nums; }
+.habit-row {
+  display: grid; grid-template-columns: minmax(155px, 1.8fr) repeat(7, minmax(42px, .48fr)) minmax(74px, .65fr) 40px;
+  padding: 0 14px 0 24px; align-items: center; text-align: center; font-variant-numeric: tabular-nums; min-height: 84px;
+}
+.habit-row + .habit-row { border-top: 1px solid var(--border); }
+.habit-column-titles { min-height: 68px; color: var(--muted); font-size: .8rem; font-weight: 560; background: #182233; }
+.habit-column-titles > span:first-child, .habit-info { text-align: left; }
+.habit-day-label { align-self: stretch; display: grid; align-content: center; gap: 1px; font-size: .75rem; color: var(--muted); }
+.habit-day-label strong { color: var(--text); font-size: .96rem; }
+.habit-row .is-today { background: #1d304c; }
+.habit-day-label.is-today, .habit-day-label.is-today strong, .habit-cell.is-today .habit-day-label { color: #b3d4ff; }
+.habit-info { min-width: 0; padding: 14px 10px 14px 0; overflow-wrap: anywhere; }
+.habit-info h3 { letter-spacing: -.012em; font-size: .98rem; font-weight: 625; }
+.habit-info small { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
+.habit-streak { color: var(--muted); font-size: .82rem; font-weight: 620; white-space: nowrap; }
+.habit-streak.on-track { color: var(--running); }
+.habit-edit { color: var(--muted); }
+.habit-edit:hover { color: var(--accent); }
+.habit-cell { display: grid; align-self: stretch; place-items: center; }
+.habit-cell .habit-day-label { display: none; }
+.habit-check {
+  display: grid; place-items: center; color: #74879f; font-size: 1.05rem; width: 35px; height: 35px;
+  border-radius: 10px; padding: 0; font-weight: 560;
+}
+button.habit-check { color: var(--muted); border: 1px solid #485c79; background: #1b283d; }
+button.habit-check:hover { color: var(--text); border-color: var(--accent); background: #253e61; }
+button.habit-check:active { transform: scale(.93); }
+.is-today button.habit-check { border-color: #8bb0e9; background: #284974; }
+.habit-cell button.habit-check.is-checked { color: #0c2c26; border-color: #72d7b2; background: #72d7b2; }
+.habit-cell button.habit-check.is-checked:hover { background: #a1ebce; border-color: #a1ebce; }
+.habit-cell span.habit-check.is-checked { color: var(--done); background: #213a38; }
+.habit-check svg { width: 19px; height: 19px; stroke-width: 2.3; }
+.habit-row.habit-archive-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.habit-archive-row button { font-size: .87rem; }
+.habit-empty { display: grid; place-items: center; text-align: center; padding: clamp(34px, 7vw, 85px) 18px; text-wrap: balance; }
+.habit-empty h2 { font-size: 1.28rem; letter-spacing: -.035em; }
+.habit-empty button { margin-top: 20px; font-size: .9rem; }
+#habit-footnote { margin-top: 14px; color: var(--muted); font-size: .82rem; }
+#habit-form fieldset { margin: 17px 0; min-width: 0; padding: 0; border: 0; }
+#habit-form legend { color: #d5e1f4; font-size: .87rem; font-weight: 630; padding: 0; }
+#habit-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 7px 0 11px; }
+#habit-presets button { font-size: .82rem; padding: 6px 10px; }
+#habit-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+#habit-days button {
+  background: var(--canvas); color: var(--muted); border: 1px solid var(--border);
+  font-size: .83rem; font-weight: 600; min-height: 43px; padding: 0; border-radius: 8px;
+}
+#habit-days [aria-pressed=true] { color: #bff7db; background: #1e433c; border-color: #3a8370; }
+#habit-days button:hover { border-color: var(--done); }
+#habit-start { min-width: 0; max-width: 100%; }
+#habit-start-help { font-size: .82rem; }
+#habit-archive { margin-right: auto; color: var(--muted); padding-inline: 3px; }
+#habit-archive:hover { color: var(--failed); background: none; }
+@container habits (width < 690px) {
+  .habit-row:not(.habit-archive-row) {
+    grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 10px 10px 16px;
+  }
+  .habit-row.habit-column-titles { display: none; }
+  .habit-info { grid-row: 1; grid-column: 1/5; padding: 4px 4px 14px; }
+  .habit-streak { grid-row: 1; grid-column: 5/7; padding-bottom: 10px; font-size: .78rem; }
+  .habit-streak::before { content: "Streak"; display: block; color: var(--muted); font-size: .73rem; font-weight: 475; }
+  .habit-edit { grid-row: 1; grid-column: 7; align-self: start; }
+  .habit-cell { min-width: 0; border-radius: 9px; padding: 7px 0; gap: 5px; }
+  .habit-cell .habit-day-label { display: grid; font-size: .69rem; }
+  .habit-day-label strong { font-size: .88rem; }
+  .habit-cell .habit-check { width: min(40px, 90%); height: auto; aspect-ratio: 1; border-radius: 8px; }
+  .habit-row.habit-archive-row { padding: 12px; }
+  .habit-archive-row .habit-info { grid-column: 1; padding: 0; }
+}
+@container habits (width < 510px) {
+  #habit-summary { padding: 14px; gap: 14px; margin-bottom: 17px; }
+  #habit-count { font-size: 1.05rem; }
+  #habit-summary svg { width: 58px; height: 58px; }
+  #habit-hint { font-size: .82rem; }
+  #habit-range { width: 100%; justify-content: space-between; gap: 1px; }
+  #habit-dates { flex: 1; }
+  #habit-range button { min-height: 38px; }
+  #habit-dialog { padding: 16px; }
+  #habit-form .dialog-actions { font-size: .9rem; gap: 7px; flex-wrap: wrap; }
+  #habit-presets { gap: 3px; }
+  #habit-presets button { padding-inline: 6px; }
+  #habit-days { gap: 3px; }
+  #habit-days button { font-size: .74rem; }
+}
