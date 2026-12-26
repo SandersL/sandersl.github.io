@@ -1,0 +1,45 @@
+#chat-heading, .welcome p { overflow-wrap: anywhere; }
+#chat-form .prompt-recipient {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#chat-agent {
+  width: auto;
+  min-width: 0;
+  max-width: min(78%, 340px);
+  padding: 6px 9px;
+  border-color: #394f71;
+  background-color: #1d304d;
+  color: #c9deff;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#chat-agent:hover { border-color: var(--blue); }
+.prompt-source {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 7px 10px;
+  border-left: 2px solid var(--blue);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+}
+.prompt-source span, .prompt-label { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.prompt-source button { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.agent-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 8px; }
+.agent-card .agent-actions button { font-size: .85rem; margin: 0; padding: 8px 10px; }
+@media (max-width: 650px) {
+  #chat-agent { font-size: 1rem; }
+  #chat-page .chat-header h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #chat-page #new-chat { flex-shrink: 0; }
+  .prompt-source { display: grid; gap: 0; }
+  .prompt-source button { text-align: left; }
+}

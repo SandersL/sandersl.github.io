@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Task Hub</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://187.124.55.107; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="/assets/task-hub-v5.css">
+  <link rel="stylesheet" href="/assets/board-v6.css">
+  <link rel="stylesheet" href="/assets/documents-v6.css">
+  <link rel="stylesheet" href="/assets/prompts-v6.css">
+  <link rel="stylesheet" href="/assets/habits-v6.css">
+  <link rel="stylesheet" href="/assets/analytics-v6.css">
+  <link rel="stylesheet" href="/assets/workspace-v6.css">
+  <link rel="stylesheet" href="/assets/today-v6.css">
+  <script src="/assets/markdown-it-15.1.0.js" defer></script>
+  <script src="/assets/task-hub-markdown-v5.js" defer></script>
+  <script src="/assets/task-hub-auth-v6.js" defer></script>
+  <script src="/assets/workspace-v6.js" defer></script>
+  <script src="/assets/board-v6.js" defer></script>
+  <script src="/assets/documents-v6.js" defer></script>
+  <script src="/assets/habits-v6.js" defer></script>
+  <script src="/assets/analytics-v6.js" defer></script>
+  <script src="/assets/planner-v6.js" defer></script>
+  <script src="/assets/today-v6.js" defer></script>
+  <script src="/assets/task-hub-v6.js" defer></script>
+</head>
+<body>
+  <section id="portal-login" class="login-screen">
+    <main class="login-card">
+      <div class="brand" aria-label="Task Hub"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></div>
+      <h1>Sign in</h1>
+      <p>Access your private tasks and agents.</p>
+      <form id="portal-login-form" method="post">
+        <label for="portal-username">Username</label>
+        <input id="portal-username" name="username" autocomplete="username" required autofocus>
+        <label for="portal-password">Password</label>
+        <input id="portal-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <p id="portal-login-error" class="form-error" role="alert" hidden></p>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </main>
+  </section>
+  <div class="layout" hidden>
+    <aside class="sidebar" aria-label="Workspace">
+      <a class="brand" href="/" aria-label="Task Hub home"><span class="brand-mark" aria-hidden="true">✦</span><span>Task Hub</span></a>
+      <nav aria-label="Dashboard" class="navigation">
+        <button type="button" class="nav-button" data-page="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Today</button>
+        <button type="button" class="nav-button" data-page="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg>Chat</button>
+        <button type="button" class="nav-button" data-page="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>Tasks</button>
+        <button type="button" class="nav-button" data-page="documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6M8 13h8M8 17h5"/></svg>Documents</button>
+        <button type="button" class="nav-button" data-page="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Habits</button>
+        <button type="button" class="nav-button" data-page="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17M9 15v-4m5 4V5m5 10V8"/></svg>Analytics</button>
+        <button type="button" class="nav-button" data-page="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button>
+        <button type="button" class="nav-button" data-page="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Agents</button>
+      </nav>
+      <section id="recent-chats" hidden><h2>Recent chats</h2><div id="chat-list"></div></section>
+      <div class="sidebar-footer">
+        <p class="worker-state"><span class="dot" id="worker-dot"></span><span id="worker-label">Checking worker…</span></p>
+        <button type="button" class="nav-button" id="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Backups</button>
+        <button type="button" class="nav-button sign-out" id="logout"><span aria-hidden="true">↪</span> Sign out</button>
+      </div>
+    </aside>
+    <main class="workspace" id="workspace" tabindex="-1">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="today-page" aria-labelledby="today-heading" hidden>
+        <header class="day-intro">
+          <svg class="day-landscape" aria-hidden="true" viewBox="0 0 660 200" preserveAspectRatio="xMaxYMid slice">
+            <defs>
+              <linearGradient id="morning" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#172a4c"/><stop offset=".54" stop-color="#536da0"/><stop offset=".83" stop-color="#f5ad8a"/><stop offset="1" stop-color="#df8c73"/>
+              </linearGradient>
+              <linearGradient id="shade"><stop stop-color="#17253b"/><stop offset="1" stop-color="#17253b" stop-opacity="0"/></linearGradient>
+              <radialGradient id="sunlight"><stop stop-color="#ffe9ab" stop-opacity=".77"/><stop offset="1" stop-color="#ef9f83" stop-opacity="0"/></radialGradient>
+              <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a797ac"/><stop offset="1" stop-color="#2b4262"/></linearGradient>
+            </defs>
+            <path fill="url(#morning)" d="M0 0h660v200H0z"/>
+            <circle cx="468" cy="120" r="146" fill="url(#sunlight)"/>
+            <circle cx="468" cy="120" r="40" fill="#fff0c7"/>
+            <path fill="#676a93" d="M0 116 162 53 274 117 332 97 401 134 445 126 475 143 550 102 570 111 628 73 660 87V200H0Z"/>
+            <path fill="#49587f" d="M0 80 156 115 209 97 249 114 275 107 352 130 381 127 459 153 510 136 541 138 581 117 608 120 660 100V200H0Z"/>
+            <path fill="url(#lake)" d="M0 152H660V200H0Z"/>
+            <path fill="none" stroke="#ffd6a9" stroke-width="2" opacity=".7" d="M419 153h103m-86 4h60m-49 5h29m4 0h22m-70 5h50m-23 6h40m-67 6h32m-4 7h34m-56 6h27"/>
+            <path fill="#283e5d" d="M0 100 125 68 219 107 263 109 291 128 346 139 416 158 278 162 193 173 0 177ZM660 95 600 124 569 129 497 158 660 164Z"/>
+            <path fill="#16293f" d="M0 119 120 124 185 152 284 174 325 175 394 200H0ZM660 133 602 157 549 169 523 182 474 200H660Z"/>
+            <g fill="none" stroke="#283b58" stroke-linecap="round" stroke-width="2">
+              <path d="M371 65q6-1 10 4 2-7 10-9M404 42q5-1 8 3 2-5 8-6M352 45q4-1 7 3 2-5 7-6"/>
+            </g>
+            <path fill="url(#shade)" d="M0 0h355v200H0z"/>
+          </svg>
+          <div class="day-head">
+            <time id="day-date"></time>
+            <h1 id="today-heading">Today</h1>
+            <div class="day-actions">
+              <button type="button" class="primary" id="day-new" disabled>＋ New task</button>
+              <button type="button" class="secondary" id="day-ask" disabled>Prompt agent</button>
+            </div>
+          </div>
+        </header>
+        <p id="day-ready" role="status">Loading your day…</p>
+        <div id="day-panels" hidden>
+          <section class="day-panel panel" aria-labelledby="day-focus-label">
+            <header><h2 id="day-focus-label">Top three</h2><span id="day-priority-score" class="day-score"></span></header>
+            <p class="day-caption" id="day-priority-info"></p>
+            <progress id="day-priority-progress" aria-label="Priority tasks completed"></progress>
+            <div id="day-priorities" class="day-list"></div>
+            <button type="button" class="task-link" id="day-change">Choose priorities</button>
+          </section>
+          <section class="day-panel panel" aria-labelledby="day-habits-label">
+            <header><h2 id="day-habits-label">Daily habits</h2><span id="day-habit-score" class="day-score"></span></header>
+            <p class="day-caption" id="day-habit-info"></p>
+            <progress id="day-habit-progress" aria-label="Habits completed"></progress>
+            <div id="day-habits" class="day-list"></div>
+            <button type="button" class="task-link" id="day-habit-link">View habits</button>
+          </section>
+          <section class="day-panel panel" aria-labelledby="day-deadlines-label">
+            <header><h2 id="day-deadlines-label">Due &amp; overdue</h2><span id="day-due-count" class="day-count"></span><span id="day-overdue"></span></header>
+            <div class="day-list" id="day-due"></div>
+            <button type="button" class="task-link" id="day-tasks-link">View board</button>
+          </section>
+          <section class="day-panel panel" aria-labelledby="day-review-label">
+            <header><h2 id="day-review-label">Agent reviews</h2><span id="day-reviews-count" class="day-count"></span></header>
+            <div class="day-list" id="day-reviews"></div>
+            <button type="button" class="task-link" id="day-activity-link">View activity</button>
+          </section>
+        </div>
+        <p id="day-storage">Your priorities, personal tasks and habits are saved in this browser.</p>
+      </section>
+      <dialog id="day-dialog" aria-labelledby="day-editor-title">
+        <div class="dialog-header"><h2 id="day-editor-title">Choose priorities</h2>
+          <span id="day-choice-count"></span><button type="button" class="icon-button" data-close aria-label="Close">×</button>
+        </div>
+        <div id="day-chosen"></div>
+        <label id="day-editor-hint" for="day-find">Choose up to three personal tasks.</label>
+        <div class="day-input"><input type="search" id="day-find" placeholder="Find or add a task" maxlength="140" autocomplete="off">
+          <button id="day-create" type="button" class="secondary">Add</button>
+        </div>
+        <div id="day-choices"></div>
+        <p id="day-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button type="button" data-close class="secondary">Cancel</button><button type="button" class="primary" id="day-save">Save plan</button></div>
+      </dialog>
+      <section id="chat-page" aria-labelledby="chat-heading" class="is-new">
+        <header class="chat-header">
+          <h1 id="chat-heading">Coordinator</h1>
+          <select id="chat-picker" aria-label="Recent chats" hidden></select>
+          <button type="button" class="secondary" id="new-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+        </header>
+        <div id="conversation" tabindex="0" aria-label="Conversation" role="region" hidden><div id="messages"></div></div>
+        <div class="chat-center">
+          <div class="welcome">
+            <svg class="orbit" viewBox="-50 -50 100 100" aria-hidden="true">
+              <defs><linearGradient id="glow" gradientTransform="rotate(45)"><stop stop-color="#80efe0"/><stop offset="1" stop-color="#9688ff"/></linearGradient>
+                <ellipse id="ring" rx="22" ry="43"/></defs>
+              <g stroke="url(#glow)" fill="none" stroke-width="2">
+                <use href="#ring" transform="rotate(0)"/>
+                <use href="#ring" transform="rotate(15)"/>
+                <use href="#ring" transform="rotate(30)"/>
+                <use href="#ring" transform="rotate(45)"/>
+                <use href="#ring" transform="rotate(60)"/>
+                <use href="#ring" transform="rotate(75)"/>
+                <use href="#ring" transform="rotate(90)"/>
+                <use href="#ring" transform="rotate(105)"/>
+                <use href="#ring" transform="rotate(120)"/>
+                <use href="#ring" transform="rotate(135)"/>
+                <use href="#ring" transform="rotate(150)"/>
+                <use href="#ring" transform="rotate(165)"/>
+              </g>
+            </svg>
+            <h2>What should we work on?</h2>
+            <p>Send a task and I’ll assign agents and bring the results back here.</p>
+          </div>
+          <form id="chat-form">
+            <textarea id="chat-message" rows="2" maxlength="16000" aria-label="Message the coordinator" placeholder="Describe a task or ask a question…" required></textarea>
+            <div id="chat-context"></div>
+            <div class="composer-footer">
+              <label title="Let the coordinator plan and queue up to eight linked tasks"><input id="chat-split" type="checkbox">Split into tasks</label>
+              <button type="submit" id="chat-send" aria-label="Send and queue task" title="Send and queue task" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </form>
+          <p id="chat-error" class="form-error" role="alert" hidden></p>
+          <p id="chat-hint">Each message creates a task. Start a new chat for independent work.</p>
+          <div class="starters">
+            <button type="button" data-prompt="Break this project into milestones and give me the first three steps.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Plan a project</button>
+            <button type="button" data-prompt="Draft a concise message based on these notes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg>Draft a message</button>
+            <button type="button" data-prompt="Review this code for bugs and suggest fixes.&#10;&#10;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Review code</button>
+          </div>
+        </div>
+      </section>
+      <section id="tasks-page" aria-labelledby="tasks-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="tasks-heading">Tasks</h1><p>Track your own work and delegate tasks to agents.</p></div>
+          <button type="button" class="primary" id="new-task"><span aria-hidden="true">＋</span> New task</button>
+        </header>
+        <div class="task-views">
+          <div class="segments" role="group" aria-label="Task view">
+            <button type="button" id="view-board" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Board</button>
+            <button type="button" id="view-list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>Queue &amp; history</button>
+          </div>
+          <span class="muted" id="local-hint">Personal tasks, drafts and board settings stay in this browser.</span>
+        </div>
+        <div id="board"></div>
+        <div class="stats" hidden aria-label="Task totals">
+          <button type="button" class="stat" data-filter="queued" aria-pressed="false"><span><i class="dot queued"></i> Queued</span><strong id="count-queued">—</strong></button>
+          <button type="button" class="stat" data-filter="running" aria-pressed="false"><span><i class="dot running"></i> In progress</span><strong id="count-running">—</strong></button>
+          <button type="button" class="stat" data-filter="history" aria-pressed="false"><span><i class="dot done"></i> History</span><strong id="count-history">—</strong></button>
+          <button type="button" class="stat" data-filter="suggested" aria-pressed="false"><span><i class="dot suggested"></i> Suggestions</span><strong id="count-suggested">—</strong></button>
+        </div>
+        <div class="task-layout" id="task-layout" hidden>
+          <section class="panel" aria-labelledby="task-list-heading">
+            <div class="panel-header"><h2 id="task-list-heading">All tasks</h2><button type="button" id="clear-filter" class="quiet" hidden>Clear filter</button></div>
+            <div class="history-controls" id="history-controls" hidden>
+              <label>Agent<select id="history-agent"></select></label>
+              <label>Outcome<select id="history-status"><option value="">All outcomes</option><option value="done">Completed</option><option value="failed">Failed</option><option value="discarded">Discarded</option><option value="dismissed">Dismissed</option></select></label>
+            </div>
+            <div class="task-list" id="task-list" aria-busy="true"><p class="empty">Loading tasks…</p></div>
+          </section>
+          <section class="panel detail" id="task-detail" aria-label="Task details" hidden></section>
+        </div>
+      </section>
+      <section id="habits-page" aria-labelledby="habits-heading" hidden></section>
+      <section id="analytics-page" aria-labelledby="analytics-heading" hidden></section>
+      <section id="documents-page" aria-labelledby="documents-heading" hidden></section>
+      <section id="activity-page" aria-labelledby="activity-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="activity-heading">Agent activity</h1><p>Active assignments stay visible in every time range.</p></div>
+          <label class="range">Show activity from<select id="activity-hours">
+            <option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option>
+            <option value="168">Past 7 days</option><option value="720">Past 30 days</option><option value="0">All time</option>
+          </select></label>
+        </header>
+        <div class="activity-grid">
+          <section class="panel" aria-label="Agents by activity"><div class="panel-header"><h2>Agents</h2></div><div id="activity-agents"></div></section>
+          <section class="panel" aria-labelledby="activity-owner"><div class="panel-header"><h2 id="activity-owner">All agents</h2></div><div id="activity-feed"></div></section>
+        </div>
+      </section>
+      <section id="agents-page" aria-labelledby="agents-heading" hidden>
+        <header class="page-header">
+          <div><h1 id="agents-heading">Agents</h1><p>See what each agent can do and add specialists for your work.</p></div>
+          <button type="button" class="primary" id="new-agent"><span aria-hidden="true">＋</span> New agent</button>
+        </header>
+        <div class="agent-grid" id="agent-list" aria-busy="true"><p class="empty">Loading agents…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="context-dialog" aria-labelledby="context-heading">
+    <div class="dialog-header"><h2 id="context-heading">Agent context</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+    <p>These documents will be preselected for new tasks and prompts sent directly to this agent in this browser. You can remove them before sending.</p>
+    <div id="saved-context"></div>
+    <p class="form-error" id="context-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="button" class="primary" id="save-context">Save context</button></div>
+  </dialog>
+  <dialog id="inspect" aria-label="Task details"></dialog>
+  <datalist id="project-names"></datalist>
+  <dialog id="organize-dialog" aria-labelledby="organize-heading">
+    <form id="organize-form">
+      <div class="dialog-header"><h2 id="organize-heading">Organize task</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+      <label for="org-project">Project</label>
+      <input id="org-project" maxlength="60" list="project-names" placeholder="Choose or name a project">
+      <label for="org-priority">Priority</label>
+      <select id="org-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
+      <label for="org-due">Due date</label>
+      <input id="org-due" type="date">
+      <p class="form-error" id="org-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="backup-heading">
+    <div class="dialog-header"><h2 id="backup-heading">Workspace backups</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+    <p>Daily priorities, personal tasks, habits, documents, drafts and board settings are stored in this browser profile. They remain here after sign-out. Save a private copy before clearing browser data or switching devices.</p>
+    <p>Backups contain plain text. Agent runs and results stay on Task Hub.</p>
+    <button type="button" class="primary" id="backup-save">Download backup</button>
+    <hr>
+    <label for="backup-file">Restore a Task Hub backup</label>
+    <input type="file" id="backup-file" accept=".json,application/json">
+    <p id="backup-error" role="alert" class="form-error" hidden></p>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>Close</button><button type="button" class="primary" id="backup-restore">Restore</button></div>
+  </dialog>
+  <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
+    <form id="task-form">
+      <div class="dialog-header"><h2 id="task-dialog-heading">New task</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <p class="muted" id="partial" hidden></p>
+      <label for="task-title">Title</label>
+      <input id="task-title" name="title" required maxlength="140" placeholder="Draft a client update" autofocus>
+      <label for="task-description">Instructions</label>
+      <textarea id="task-description" name="description" rows="4" maxlength="12000" placeholder="What should the agent deliver? Include any relevant context."></textarea>
+      <label for="task-agent">Assign to</label>
+      <select id="task-agent" name="agent"><option value="auto">Auto · let the coordinator decide</option></select>
+      <p id="assignment-hint" class="muted"></p>
+      <div class="plan-fields">
+        <label>Project<input id="task-project" maxlength="60" list="project-names" placeholder="Optional"></label>
+        <label>Priority<select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+        <label>Due date<input type="date" id="task-due"></label>
+      </div>
+      <div id="task-context"></div>
+      <details id="dependencies"><summary>Depends on <span id="dependency-count">(optional)</span></summary>
+        <small>Wait for up to eight tasks and use their results.</small>
+        <div id="dependency-list"></div>
+      </details>
+      <details class="reference-files"><summary>Reference files <span id="file-count"></span></summary>
+      <label for="task-attachments" hidden>Reference files <span class="muted">(optional)</span></label>
+      <input type="file" id="task-attachments" name="attachments" multiple accept=".txt,.md,.csv,.json,.tsv" aria-describedby="task-attachments-help">
+      <small id="task-attachments-help">Up to four text files, 64 KiB combined. Add files when queuing. Drafts save document links only.</small>
+      </details>
+      <div class="draft-fields"><label><span id="stage-label">Save draft to</span><select id="task-stage"><option value="backlog">Backlog</option><option value="ready">Ready</option></select></label>
+      <small>Only “Queue task” sends work to an agent.</small></div>
+      <p class="form-error" id="task-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="remove-draft" class="quiet" hidden>Delete draft</button><button type="submit" id="save-draft" class="secondary">Save draft</button><button type="submit" id="queue-task" class="primary">Queue task</button></div>
+    </form>
+  </dialog>
+  <dialog id="agent-dialog" aria-labelledby="agent-dialog-heading">
+    <form id="agent-form">
+      <div class="dialog-header"><h2 id="agent-dialog-heading">New agent</h2><button type="button" class="icon-button" aria-label="Close" data-close>×</button></div>
+      <label for="agent-name">Name</label><input id="agent-name" name="name" maxlength="80" required placeholder="Project planner" autofocus>
+      <label for="agent-id">ID</label><input id="agent-id" name="id" minlength="2" maxlength="40" required pattern="[a-z](?:[a-z0-9]|-)+" placeholder="project-planner" aria-describedby="agent-id-help"><small id="agent-id-help">Start with a lowercase letter. Use letters, numbers, and hyphens.</small>
+      <label for="agent-description">Description</label><input id="agent-description" name="description" maxlength="240" required placeholder="Breaks down projects into clear, actionable steps.">
+      <label for="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" rows="5" required maxlength="12000" placeholder="Describe this agent’s role and how it should do the work."></textarea>
+      <label for="agent-skills">Skills <span class="muted">(optional)</span></label><input id="agent-skills" name="skills" maxlength="400" placeholder="Scheduling, meeting briefs">
+      <small>Separate skills with commas.</small>
+      <p class="form-error" id="agent-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Create agent</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
