@@ -227,18 +227,78 @@ try {
   console.log('Habits, analytics, old list, session isolation, backup rejection and restore OK');
   for (const width of [1440,1024,768,390,320]) {
     await page.setViewportSize({width,height:844});
-    for (const view of ['analytics','habits','documents','activity','agents','tasks','chat']) {
+    for (const view of ['today','analytics','habits','documents','activity','agents','tasks','chat']) {
       await nav(view);
       const w=await page.evaluate(()=>[document.body.scrollWidth,innerWidth]);
       if (w[0]>w[1]+1)errors.push(view+' at '+width+': '+w.join('/'));
-      if (width===390 && ['tasks','analytics','habits','chat'].includes(view)) await snap('mobile-'+view);
+      if (width===390 && ['today','tasks','analytics','habits','chat'].includes(view)) await snap('mobile-'+view);
       if (view==='tasks' && [390,1440].includes(width)) {
         await click('#new-task'); await snap('task-'+width); await page.keyboard.press('Escape');
       }
     }
   }
+  await page.goto('http://localhost/');
+  await $('#day-panels').waitFor();
+  assert.equal(await $('[data-page=today]').getAttribute('aria-current'),'page');
+  assert.equal(await $('#day-priorities .day-line').count(),0);
+  assert.equal(await $('#day-habit-score').innerText(),'1 / 2');
+  await $('#day-habits button').filter({hasText:'Read 10 pages'}).click();
+  assert.equal(await $('#day-habit-score').innerText(),'2 / 2');
+  await nav('habits');
+  assert.equal(await $('#habit-percent').textContent(),'100%');
+  await nav('today');
+  await click('#day-change');
+  for(const title of ['Plan lunch','Book the room','Sign the form']) {
+    await $('#day-find').fill(title);
+    await click('#day-create');
+  }
+  assert.equal(await $('#day-find').isDisabled(),true);
+  await click('[aria-label="Move up Book the room"]');
+  await click('#day-save');
+  await page.reload();
+  await $('#day-panels').waitFor();
+  assert.deepEqual(await $('#day-priorities strong').allInnerTexts(),['Book the room','Plan lunch','Sign the form']);
+  await $('#day-priorities .day-tick').first().click();
+  assert.equal(await $('#day-priority-score').innerText(),'1 / 3');
+  assert.equal(await $('#day-due-count').innerText(),'2');
+  await nav('tasks');
+  assert.equal(await $('.kb-lane[data-stage=done] .kb-open').filter({hasText:'Book the room'}).count(),1);
+  await nav('today');
+  await $('#day-due button').filter({hasText:'Sign the form'}).click();
+  await $('#task-due').fill('2026-12-20');
+  await click('#save-draft');
+  assert.equal(await $('#day-overdue').innerText(),'1 overdue');
+  await click('#day-new');
+  assert.equal(await $('#task-agent').inputValue(),'me');
+  assert.equal(await $('#task-due').inputValue(),day);
+  await page.keyboard.press('Escape');
+  await click('#day-change');
+  await click('[aria-label="Remove Plan lunch"]');
+  await $('#day-find').fill('plan lunch');
+  await click('#day-choices .day-option');
+  await click('#day-save');
+  assert.deepEqual(await $('#day-priorities strong').allInnerTexts(),['Book the room','Sign the form','Plan lunch']);
+  await $('#day-reviews .day-job').filter({hasText:'Schedule release notes'}).click();
+  await $('#inspect').waitFor();
+  assert.equal(await $('#inspect').getByText('Approve and queue').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await $('#today-page').isVisible(),true);
+  await click('#day-ask');
+  assert.equal(await $('#chat-page').isVisible(),true);
+  await page.goto('http://localhost/today/');
+  await $('#day-panels').waitFor();
+  assert.equal(await $('#day-priority-score').innerText(),'1 / 3');
+  await snap('today');
+  await page.clock.setFixedTime(new Date('2026-12-24T05:00:01.000Z'));
+  await nav('tasks');
+  await nav('today');
+  assert.equal(await $('#day-priority-score').innerText(),'0 / 2');
+  assert.equal(await $('#day-habit-score').innerText(),'0 / 2');
+  assert.equal(await $('#day-overdue').innerText(),'2 overdue');
+  assert.equal(runs.length,5);
+  console.log('Daily plan, habit sync, review, deadlines and local midnight OK');
   assert.deepEqual(errors,[]);
-  console.log('All seven views at five viewport widths OK');
+  console.log('All eight views at five viewport widths OK');
 } catch(e) {
   console.error(e);
   if(page) {

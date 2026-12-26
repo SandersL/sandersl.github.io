@@ -290,5 +290,5 @@ const hubHabits = (() => {
     $('habit-footnote').textContent = (!archived && items.length ? 'Streaks count consecutive scheduled days. A dash means a day off. ' : '') +
       'Habits and check-ins stay in this browser.';
   }
-  return { init, render, streak };
+  return { init, render, streak, scheduled, toggle };
 })();

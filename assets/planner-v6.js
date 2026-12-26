@@ -63,7 +63,7 @@ function setBoard(value) {
 }
 function inspectTask() {
   const modal = $('inspect'), panel = $('task-detail');
-  if (boardView && selectedId && !panel.hidden && !$('tasks-page').hidden) {
+  if (boardView && selectedId && !panel.hidden && (!$('tasks-page').hidden || !$('today-page').hidden)) {
     if (!modal.open) {
       modal.append(panel);
       modal.showModal();
@@ -209,10 +209,12 @@ function savePlan(plan) {
   updateWorkspace(data => putRow(data.plans,plan));
   $('task-dialog').close();
   filter = ''; selectedId = '';
-  setBoard(true);
-  showPage('tasks');
-  renderTasks();
-  hubBoard.reveal(plan.id);
+  if ($('today-page').hidden) {
+    setBoard(true);
+    showPage('tasks');
+    renderTasks();
+    hubBoard.reveal(plan.id);
+  } else renderTasks();
   notice(plan.agent === 'me' ? 'Personal task saved.' : 'Draft saved. Queue it when you’re ready.');
 }
 async function queuePlan(plan) {

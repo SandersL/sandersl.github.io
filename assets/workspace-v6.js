@@ -5,7 +5,7 @@ function todayKey(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
 }
 function freshWorkspace() {
-  return { version: 1, since: new Date().toISOString(), docs: [], habits: [], plans: [], labels: [], defaults: [] };
+  return { version: 1, focus: null, since: new Date().toISOString(), docs: [], habits: [], plans: [], labels: [], defaults: [] };
 }
 let workspace = freshWorkspace();
 let storageKey = '';
@@ -18,6 +18,8 @@ function verifyWorkspace(data) {
   const day = d => str(d,10) && /^\d{4}-\d\d-\d\d$/.test(d) && todayKey(new Date(d+'T12:00:00')) === d;
   const iso = d => str(d,40) && Number.isFinite(Date.parse(d));
   if (data?.version !== 1 || !iso(data.since)) fail();
+  if (data.focus != null && (!day(data.focus.date) || !ids(data.focus.ids) || data.focus.ids.length > 3 ||
+      new Set(data.focus.ids).size !== data.focus.ids.length)) fail();
   for (const name of ['plans','labels','docs','habits','defaults']) {
     const list = data[name];
     if (!Array.isArray(list) || !ids(list.map(x => x?.id)) || new Set(list.map(x => x.id)).size !== list.length) fail();

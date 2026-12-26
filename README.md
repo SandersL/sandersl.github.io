@@ -2,6 +2,12 @@
 
 A static frontend for a private Task Hub worker. Sign in with your existing dashboard account. The first visit to this version may require signing in again to separate local workspaces by username.
 
+## Daily command center
+
+**Today** opens after sign-in at the root of the site and at /today/. The Top three list suggests open personal tasks, taking deadlines and priority into account. Choose priorities to pick, reorder or create personal tasks for today. Save the plan or complete a suggested task to keep that selection for the rest of the local day. Tomorrow starts with fresh suggestions. Tasks stay on the board until you remove them.
+
+Check off priorities and scheduled habits directly on Today. Open a due task to edit it or select an agent result, suggestion or failure to review it. The board, habit calendar and analytics use those same records. The plan is included in browser backups.
+
 ## Plan and assign work
 
 Open **Tasks → Board** to see planning, active work and delivered results together. Search text, filter by project, priority and agent, or sort by due date. Drag cards between available columns or use the move control on the card. On a phone, tap a column heading above the board to jump to it.

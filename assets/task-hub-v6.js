@@ -106,6 +106,10 @@ function taskBadge(task) {
 }
 function goToTask(task) {
   filter = '';
+  if (!$('today-page').hidden && $('inspect').open) {
+    selectedId = '';
+    inspectTask();
+  }
   selectedId = String(task.id);
   showPage('tasks');
   renderTasks();
@@ -388,9 +392,13 @@ function updateLink(page) {
 
 function showPage(page, remember = true) {
   if (remember && !$('notice').classList.contains('error')) notice();
-  if (page !== 'tasks' && $('inspect').open) {
+  if ($('inspect').open && (page !== 'tasks' || !$('today-page').hidden)) {
     selectedId = '';
     inspectTask();
+  }
+  if (page === 'today') {
+    selectedId = '';
+    filter = '';
   }
   $('chat-page').hidden = page !== 'chat';
   if (remember) updateLink(page);
@@ -400,13 +408,17 @@ function showPage(page, remember = true) {
   $('activity-page').hidden = page !== 'activity';
   if (page === 'activity') renderActivity();
   $('agents-page').hidden = page !== 'agents';
-  for (const [name,view] of Object.entries({documents:hubDocs,habits:hubHabits,analytics:hubAnalytics})) {
+  for (const [name,view] of Object.entries({today:hubToday,documents:hubDocs,habits:hubHabits,analytics:hubAnalytics})) {
     $(name + '-page').hidden = page !== name;
     if (page === name && loaded) view.render();
   }
   if (page === 'tasks' && loaded && boardView) hubBoard.render();
   for (const button of document.querySelectorAll('[data-page]')) {
-    if (button.dataset.page === page) button.setAttribute('aria-current', 'page');
+    if (button.dataset.page === page) {
+      button.setAttribute('aria-current','page');
+      const nav = button.parentElement;
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = button.offsetLeft - nav.clientWidth/2 + button.offsetWidth/2;
+    }
     else button.removeAttribute('aria-current');
   }
 }
@@ -495,13 +507,14 @@ function renderActivity() {
 
 function selectTask(id, scroll = false) {
   selectedId = id;
-  updateLink('tasks');
+  if ($('today-page').hidden) updateLink('tasks');
   for (const row of $('task-list').querySelectorAll('.task-row')) row.setAttribute('aria-pressed', String(row.dataset.task === selectedId));
   renderDetail();
   if (scroll && matchMedia('(max-width: 1000px)').matches) $('task-detail').scrollIntoView({ block: 'start' });
 }
 
 function renderTasks() {
+  hubToday.render();
   if (boardView) hubBoard.render();
   if (!$('analytics-page').hidden && loaded) hubAnalytics.render();
   const totals = { queued: 0, running: 0, history: 0, suggested: 0 };
@@ -904,6 +917,7 @@ handleForm('agent-form', 'agent-dialog', 'agent-form-error', '/api/agents', asyn
   instructions: data.get('instructions').trim(), skills: data.get('skills').split(',').map(skill => skill.trim()).filter(Boolean),
 }), () => notice('Agent created.'));
 
+hubToday.init();
 hubBoard.init();
 hubDocs.init();
 hubHabits.init();
@@ -917,7 +931,7 @@ if (linkedView === 'task') selectedId = target || '';
 if (linkedView === 'chat') chatId = target || '';
 if (Object.hasOwn(filters, linkedView)) filter = linkedView;
 setBoard(!filter);
-showPage(filter || linkedView === 'task' ? 'tasks' : ['tasks','habits','analytics','documents','activity','agents'].includes(linkedView) ? linkedView : 'chat', false);
+showPage(filter || linkedView === 'task' ? 'tasks' : ['chat','tasks','habits','analytics','documents','activity','agents'].includes(linkedView) ? linkedView : 'today', false);
 function startDashboard() {
   refresh();
   let day = todayKey();

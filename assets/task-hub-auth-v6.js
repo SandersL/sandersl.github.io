@@ -9,7 +9,7 @@
   const dashboard = document.querySelector('.layout');
   const form = document.getElementById('portal-login-form');
   const error = document.getElementById('portal-login-error');
-  const labels = { chat: 'chat', habits: 'habits', analytics: 'analytics', tasks: 'tasks', documents: 'documents', queue: 'queued', running: 'running', history: 'history', agents: 'agents', activity: 'activity' };
+  const labels = { today: 'today', chat: 'chat', habits: 'habits', analytics: 'analytics', tasks: 'tasks', documents: 'documents', queue: 'queued', running: 'running', history: 'history', agents: 'agents', activity: 'activity' };
   const page = location.pathname.split('/')[1];
   let token = '';
   try { account = sessionStorage.getItem(accountKey) || ''; token = sessionStorage.getItem(storageKey) || ''; } catch { /* The current page can still use an in-memory session. */ }
