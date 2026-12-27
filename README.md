@@ -8,6 +8,14 @@ A static frontend for a private Task Hub worker. Sign in with your existing dash
 
 Check off priorities and scheduled habits directly on Today. Open a due task to edit it or select an agent result, suggestion or failure to review it. The board, habit calendar and analytics use those same records. The plan is included in browser backups.
 
+## Projects
+
+Go to **Projects → New project** to set up a server-backed workspace. Assign existing profiles under Team. Project assignments use active team members, the current objective and approved memory. The coordinator and workflow reviewer remain internal. A project starts with no members, scheduled work or new permissions.
+
+Use **Work** for project chat and assignments. Checking **Save this message as a decision** records your next coordinator message verbatim. Use **Decisions** to review proposals and **Memory** to edit or retire records. Earlier versions remain in history. Direct assignments can use notes scoped to a department or agent. Project outputs are visible to the owner and can be shared through dependencies within that project. Keep secrets and sensitive information out of prompts and records.
+
+Use **Routines** to enable daily or weekly internal work. The server checks for due runs in the project time zone and can catch up later the same day. Pause blocks new dispatch. Running work can finish. A missed run or failed result requires review. Download a project export from its header. It contains private data in plain text. Browser backups cover local planning only. A local label alone does not grant access to project context.
+
 ## Plan and assign work
 
 Open **Tasks → Board** to see planning, active work and delivered results together. Search text, filter by project, priority and agent, or sort by due date. Drag cards between available columns or use the move control on the card. On a phone, tap a column heading above the board to jump to it.

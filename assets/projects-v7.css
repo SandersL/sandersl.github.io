@@ -1,0 +1,59 @@
+#projects-page {max-width:1200px;margin:auto;overflow-wrap:anywhere}
+#projects-page h1 {font-size:clamp(1.8rem,3.1vw,2.55rem);letter-spacing:-.045em;min-width:0}
+#projects-page h2,#project-dialog h2 {font-size:1.1rem;letter-spacing:-.02em}
+#projects-page button,#pr-today button {overflow-wrap:anywhere;max-width:100%}
+.pr-top,.pr-row,.pr-line,.pr-tabs,#project-chat {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pr-top,#project-chat {justify-content:space-between}
+.pr-head,.pr-body,.pr-panel,.pr-card,.pr-list,#project-dialog form {display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}
+.pr-head {gap:16px}
+.pr-row:empty {display:none}
+@media(max-width:650px){
+  .sidebar .navigation {flex-wrap:nowrap;overflow-x:auto;justify-content:start}
+  .pr-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:4px}
+  .pr-tabs .pr-tab {font-size:.79rem;padding:9px 1px}
+}
+.pr-head>.pr-sub {max-width:80ch;white-space:pre-wrap;line-height:1.55}
+.pr-tabs {margin:20px 0 24px;border-bottom:1px solid var(--border);gap:6px 21px}
+.pr-tab {border:0;border-bottom:2px solid transparent;padding:9px 0 12px;color:var(--muted);font-weight:600;background:transparent;font-size:.91rem}
+.pr-tab[aria-pressed=true] {border-color:var(--blue);color:var(--accent)}
+.pr-tab:hover {color:var(--text)}
+.pr-panel,.pr-card,.pr-welcome,.pr-today {background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:21px}
+.pr-card {text-align:left;transition:border-color .15s;min-height:205px;grid-template-rows:auto auto 1fr auto}
+.pr-card:hover {border-color:var(--blue);background:var(--raised)}
+.pr-grid,.pr-two {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.pr-two {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.pr-two .pr-panel:first-child {background:linear-gradient(125deg,#1c3153,#141e30 88%);border-color:#314868}
+.pr-grid:not(:empty) + .pr-panel {margin-top:20px}
+.pr-goal {font-size:1.25rem;line-height:1.38;letter-spacing:-.025em}
+.pr-icon,.pr-star {display:grid;place-items:center;width:43px;height:43px;background:linear-gradient(135deg,#263e6e,#143e45);border:1px solid #395773;color:#bae5ff;border-radius:12px;font-weight:650;font-size:1rem;flex:none}
+.pr-star {width:56px;height:56px;font-size:1.7rem;margin:auto}
+.pr-welcome {text-align:center;padding:55px 18px;margin:20px 0;background:radial-gradient(ellipse at center top,#1b304e,var(--surface) 72%)}
+.pr-welcome h2 {margin-top:15px}
+.pr-welcome p {margin:8px auto 19px;max-width:44ch}
+.pr-tag {background:#20304a;color:#b7d3ff;font-size:.78rem;padding:4px 9px;border-radius:7px;font-weight:550;text-transform:capitalize}
+.pr-tag.green {background:#13372f;color:#8ee2bb}
+.pr-tag.gold {background:#432f19;color:#ffd79d}
+.pr-line {padding:11px 0;border-top:1px solid var(--border)}
+.pr-copy {flex:1 1 175px;min-width:0}
+.pr-copy strong {font-size:.95rem;font-weight:600}
+.pr-sub {font-size:.875rem;line-height:1.52;color:var(--muted);margin:0}
+.pr-copy .pr-sub {margin:4px 0 0}
+#projects-page .task-link,#project-chat .task-link,.pr-today .task-link {justify-self:start;text-align:left;margin:0;white-space:normal}
+.pr-today {display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;padding:15px}
+#projects-page summary {cursor:pointer;color:var(--accent);font-size:.89rem}
+.pr-record {background:var(--surface);border:1px solid var(--border);padding:15px;border-radius:11px;margin:6px 0}
+.pr-record summary strong {color:var(--text);margin:0 10px;line-height:2.1;font-size:.97rem}
+.pr-record[open] > *+* {margin-top:12px}
+#projects-page .plain {white-space:pre-wrap;font-size:.93rem;line-height:1.57}
+#project-dialog {width:min(545px,100% - 24px);overscroll-behavior:contain}
+#project-dialog label {font-weight:550;font-size:.89rem;overflow-wrap:anywhere}
+#project-dialog input:not([type=checkbox]),#project-dialog textarea,#project-dialog select {margin:6px 0 0;font-weight:400;min-width:0}
+#project-dialog .dialog-actions {margin-top:0;flex-wrap:wrap}
+#project-dialog .error:empty {display:none}
+#project-chat {padding:10px clamp(14px,3vw,50px);background:#14233c;font-size:.85rem;color:var(--accent)}
+.pr-check,#project-chat label {display:flex;gap:8px;align-items:center;cursor:pointer}
+#project-dialog input[type=checkbox],#project-chat input {width:17px;height:17px;margin:0;accent-color:var(--blue);flex:none}
+#projects-page .primary,#project-dialog .primary {background:#a5c9ff;color:#0c1b36;border-color:#c0d8ff}
+#projects-page .primary:hover,#project-dialog .primary:hover {background:#c3dbff}
+@media(max-width:900px){.pr-two {grid-template-columns:minmax(0,1fr)}.pr-tabs{gap:0 14px}}
+@media(max-width:650px){.pr-head .pr-top,.pr-row,.pr-line {gap:8px}.pr-panel,.pr-card {padding:15px}.pr-tab {font-size:.84rem}.pr-tabs {margin:14px 0 18px}.pr-head button,.pr-body button {font-size:.87rem}.pr-head .secondary {padding:7px 9px}#projects-page .page-header {flex-wrap:wrap}.pr-head .pr-icon {width:34px;height:34px;font-size:.86rem}#project-dialog :is(input,textarea,select) {font-size:16px}}
