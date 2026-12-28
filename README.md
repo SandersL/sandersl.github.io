@@ -16,6 +16,14 @@ Use **Work** for project chat and assignments. Checking **Save this message as a
 
 Use **Routines** to enable daily or weekly internal work. The server checks for due runs in the project time zone and can catch up later the same day. Pause blocks new dispatch. Running work can finish. A missed run or failed result requires review. Download a project export from its header. It contains private data in plain text. Browser backups cover local planning only. A local label alone does not grant access to project context.
 
+### Agent search
+
+Open **Projects → Library** to search the project-wide sources available to agents. Choose **Share documents**, select the notes to send to this project and choose **Share selected**. The private worker stores the full text. Only the selected copies become searchable. Agents can search them during chat, assignments, planning, routines and review, even when the browser is closed. A project export includes the shared text.
+
+After editing a browser note, use **Update** in the library to replace the shared copy. **Stop sharing** removes that copy from future assignments. A running assignment uses its starting snapshot. Earlier results, attachments, history and backups may still contain material. Deleting a local note leaves the shared copy in place. Keep secrets out of shared documents.
+
+Each project run retains its initial brief, including pins and applicable decisions. Agents can also search active memory beyond that brief by keyword, browse titles, refine a search and read longer documents in sections. Search excludes pending, retired and superseded memory. Agent and department records are available only to matching direct assignments. The coordinator and automatic workflow reviewer use project-wide search. The task detail lists **Agent library activity** when tools were used. A match means a result was returned. Opened means the agent requested source text.
+
 ## Plan and assign work
 
 Open **Tasks → Board** to see planning, active work and delivered results together. Search text, filter by project, priority and agent, or sort by due date. Drag cards between available columns or use the move control on the card. On a phone, tap a column heading above the board to jump to it.
