@@ -12,7 +12,13 @@ Check off priorities and scheduled habits directly on Today. Open a due task to 
 
 Go to **Projects → New project** to set up a server-backed workspace. Assign existing profiles under Team. Project assignments use active team members, the current objective and approved memory. The coordinator and workflow reviewer remain internal. A project starts with no members, scheduled work or new permissions.
 
-Use **Work** for project chat and assignments. Checking **Save this message as a decision** records your next coordinator message verbatim. Use **Decisions** to review proposals and **Memory** to edit or retire records. Earlier versions remain in history. Direct assignments can use notes scoped to a department or agent. Project outputs are visible to the owner and can be shared through dependencies within that project. Keep secrets and sensitive information out of prompts and records.
+Open **Work** or choose **View task board** on the project overview. Each project has its own board and searchable list. Filter by a team member to see their direct assignments and their part in coordinated jobs. **Assigned to** shows the intended recipients or delegated specialists. **Working now** shows current activity. Open a card for instructions, individual agent assignments, results and follow-up actions. The list includes dismissed and discarded work.
+
+- **Backlog** and **Ready** hold drafts in this browser. Use the plus button in either column or choose **New task**. Drag a draft between columns or use its move menu. Moving it to **Queued** opens the editor. Choose **Queue task** to send it.
+- **Queued** includes submitted jobs waiting for capacity or prerequisites. A failed dependency shows as **Blocked**. **In progress** follows running work, including concurrent specialists. The worker controls these states.
+- **Review** groups new results, failures and suggestions. Mark a delivered result reviewed to move it to **Done**. Review marks and draft stages are shared with the main Tasks board in this browser. A local label that matches the project name does not link a task to a project.
+
+Choose **New chat** in Work to start a project conversation. Checking **Save this message as a decision** records your next coordinator message verbatim. Use **Decisions** to review proposals and **Memory** to edit or retire records. Earlier versions remain in history. Direct assignments can use notes scoped to a department or agent. Project outputs are visible to the owner and can be shared through dependencies within that project. Keep secrets and sensitive information out of prompts and records.
 
 Use **Routines** to enable daily or weekly internal work. The server checks for due runs in the project time zone and can catch up later the same day. Pause blocks new dispatch. Running work can finish. A missed run or failed result requires review. Download a project export from its header. It contains private data in plain text. Browser backups cover local planning only. A local label alone does not grant access to project context.
 
@@ -59,6 +65,7 @@ All route copies of index.html must match the root page. The static assets have 
 ```sh
 npm install --no-save --package-lock=false playwright
 node _tests/dashboard.cjs
+node _tests/project-board.cjs
 ```
 
 Set the SCREENSHOTS environment variable to a directory outside the repository to capture test previews. The checks cover sign-in, workspace isolation, task flows, partial submissions, context, chat, habit check-ins, analytics, backups and responsive layouts. Live worker operation requires the configured API and a valid session.
