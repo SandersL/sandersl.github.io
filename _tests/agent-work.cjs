@@ -21,6 +21,8 @@ const fs=require('node:fs/promises');
   const now=new Date().toISOString();
   const task={id:'qa',createdAt:now,agent:'qa-lead',title:'Check the new build',description:'Test the signed build.',status:'needs_input',question:'Which build should I check?'};
   const tasks=[task];
+  const codeTargets=[{key:'mobile',label:'Mobile app',repository:'owner/example',connected:true,base:'master'}];
+  const patch='diff --git a/lib/main.dart b/lib/main.dart\n-old\n+<em>new</em>\n';
   const history=[];
   const settings={revision:0,rules:'Give a concise answer.',autoReview:false};
   const checks=[{title:'Example · Account linking',id:'sample',revision:'12345678'}];
@@ -33,7 +35,7 @@ const fs=require('node:fs/promises');
       if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
       const answer=json=>r.fulfill({json,headers});
       if(p==='/api/session')return answer({token:'a'.repeat(64)});
-      if(p==='/api/state')return answer({tasks,agents,workflow:{revision:settings.revision,checks}});
+      if(p==='/api/state')return answer({tasks,agents,workflow:{revision:settings.revision,checks,codeTargets}});
       const data=r.request().postDataJSON();
       if(p==='/api/agent-settings'){
         if(data)Object.assign(settings,data,{revision:settings.revision+1});
@@ -49,6 +51,16 @@ const fs=require('node:fs/promises');
         else task.ownerReview=data.op==='accept'?'approved':'pending';
         return answer(task);
       }
+      if(p==='/api/code/files')return answer(['lib/main.dart','test/app_test.dart']);
+      if(p==='/api/code'){
+        assert.equal(data.target,'mobile');
+        assert.equal(data.auto,false);
+        assert.deepEqual(data.paths,['lib/main.dart']);
+        const preview={id:'code',createdAt:now,agent:data.agent,description:data.description,title:'Example change',result:'Proposed example.',ownerReview:'pending',status:'done',
+          delivery:{kind:'patch',repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)}};
+        tasks.unshift(preview);return answer(preview);
+      }
+      if(p==='/api/tasks/code/feedback'){tasks[0].ownerReview='approved';return answer(tasks[0]);}
       if(p==='/api/checks'){
         const run={id:'test',check:data.id,agent:'qa-lead',createdAt:now,status:'done',title:checks[0].title,ownerReview:'pending',result:'2 of 2 checks passed.',
           delivery:{kind:'test',checks:['ok 1 - New users can link their account','ok 2 - A disconnected account can be linked again'],revision:'12345678',
@@ -102,6 +114,24 @@ const fs=require('node:fs/promises');
     const result=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
     assert.equal(result.passed,2);
     assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    await page.keyboard.press('Escape');
+    await $('[data-page=agents]').click();
+    await click('Request change · Mobile app');
+    await $('.work-editor textarea').fill('Update the label');
+    await $('.work-editor summary').click();
+    await $('.source-list input').first().check();
+    await click('Prepare preview');
+    await $('#inspect .patch-preview').waitFor();
+    assert.equal(await $('#inspect .patch-preview em').count(),0);
+    assert.ok((await $('#inspect .added').textContent()).includes('<em>new</em>'));
+    assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    assert.equal(await page.getByText('Copy request for Codex').count(),0);
+    const patchFile=page.waitForEvent('download');
+    await click('Download patch');
+    assert.equal(await fs.readFile(await (await patchFile).path(),'utf8'),patch);
+    await click('Approve result');
+    await $('#inspect').getByText('Copy request for Codex').waitFor();
+    await snap('patch-phone');
     assert.deepEqual(errors,[]);
     console.log('Input inbox, reply, revision, version history, approval, rejection, settings and QA evidence passed.');
   }catch(error){console.log(errors);await snap('work-error');throw error;}
