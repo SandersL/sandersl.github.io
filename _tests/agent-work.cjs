@@ -21,7 +21,7 @@ const fs=require('node:fs/promises');
   const now=new Date().toISOString();
   const task={id:'qa',createdAt:now,agent:'qa-lead',title:'Check the new build',description:'Test the signed build.',status:'needs_input',question:'Which build should I check?'};
   const tasks=[task];
-  const codeTargets=[{key:'mobile',label:'Mobile app',repository:'owner/example',connected:true,base:'master'}];
+  const codeTargets=[{key:'mobile',label:'Mobile app',repository:'owner/example',connected:true,workspace:true,base:'master'}];
   const patch='diff --git a/lib/main.dart b/lib/main.dart\n-old\n+<em>new</em>\n';
   const history=[];
   const settings={revision:0,rules:'Give a concise answer.',autoReview:false};
@@ -57,7 +57,7 @@ const fs=require('node:fs/promises');
         assert.equal(data.auto,false);
         assert.deepEqual(data.paths,['lib/main.dart']);
         const preview={id:'code',createdAt:now,agent:data.agent,description:data.description,title:'Example change',result:'Proposed example.',ownerReview:'pending',status:'done',
-          delivery:{kind:'patch',repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)}};
+          delivery:{kind:'patch',environment:'VPS',verified:{ok:true,total:3,passed:3,log:'flutter test example'},repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)}};
         tasks.unshift(preview);return answer(preview);
       }
       if(p==='/api/tasks/code/feedback'){tasks[0].ownerReview='approved';return answer(tasks[0]);}
@@ -120,7 +120,9 @@ const fs=require('node:fs/promises');
     await $('.work-editor textarea').fill('Update the label');
     await $('.work-editor summary').click();
     await $('.source-list input').first().check();
-    await click('Prepare preview');
+    await click('Start development task');
+    await $('#inspect').getByText('3 of 3 tests passed').click();
+    await $('#inspect').getByText('flutter test example').waitFor();
     await $('#inspect .patch-preview').waitFor();
     assert.equal(await $('#inspect .patch-preview em').count(),0);
     assert.ok((await $('#inspect .added').textContent()).includes('<em>new</em>'));
