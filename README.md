@@ -4,6 +4,10 @@ A static frontend for a private Task Hub worker. Sign in with your existing dash
 
 ## Agent Activity Monitor
 
+Open **Projects → Team → View activity** on a member card for that member’s direct and delegated work. You can search, replay, export and review performance without leaving the project. The member view starts with all available dates. **Back to team** returns to the roster.
+
+Each project membership has an independent history, even when the same profile works on other projects. Changing the role, department or availability keeps the member’s history. Removing and adding the profile again creates a new membership. Earlier work stays in the global log. Recorded roles reflect the assignment at the time of the run.
+
 Choose **Activity** for the team timeline or **Agents → View activity** for one agent. A task’s **Agent Activity Monitor** section shows its latest events and any linked plan steps. **Open full activity log** opens its searchable history. Pick **Assignments** to see running, queued and recent work. **Performance** counts recorded events and completed assignments for each agent. Agent time includes simultaneous runs and excludes waiting in the queue.
 
 Open a row to inspect its timestamp, run, command, observed output or other available details. Switch from **Detailed** to **Summary** to focus on milestones and errors. **Live** freezes the log for reading. **Replay** walks through the selected events from oldest to newest without running anything. **Export JSON** downloads all matching pages to your device. Exports may include private output. Treat them as confidential.
