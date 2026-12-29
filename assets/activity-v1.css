@@ -136,3 +136,9 @@
   #am-strip {padding-block:8px}
   .am-meta {gap:3px 8px}
 }
+#am-date {width:auto;max-width:100%;min-width:0}
+#am-overview {gap:3px 14px;margin-top:9px;color:var(--muted);font-size:.8rem}
+#am-overview:empty {display:none}
+#am-overview strong {color:var(--text);font-variant-numeric:tabular-nums}
+.am-owner-link {color:var(--text);padding:0;border:0;background:none;font-weight:610;overflow-wrap:anywhere}
+.am-owner-link:hover {color:var(--accent);text-decoration:underline}

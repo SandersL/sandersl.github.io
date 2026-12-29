@@ -32,7 +32,9 @@ const activityMonitor=(()=>{
   }
   function assignmentsForView() {
     const task=$('am-task').value, project=$('am-project').value;
+    const {start,end}=dateRange();
     return activityRows(state.tasks,Number($('activity-hours').value)).filter(row=>
+      (row.active || (row.time>=start && row.time<=end)) &&
       (!activityAgent || row.agent===activityAgent) && (!project || row.task.projectId===project) &&
       (!task || row.task.id===task || row.task.planId===task));
   }
@@ -133,10 +135,20 @@ const activityMonitor=(()=>{
     const project=$('am-project').value;
     options('am-task',[['','All tasks'],...state.tasks.filter(t=>!project||t.projectId===project).map(t=>[t.id,t.title])]);
   }
+  function dateRange(){
+    if($('activity-hours').value!=='custom')return {start:0,end:Infinity};
+    const day=$('am-date').value;
+    const date=new Date(day+'T00:00:00');
+    const start=date.valueOf();
+    date.setDate(date.getDate()+1);
+    return {start,end:date.valueOf()-1};
+  }
   function filters() {
     const params=new URLSearchParams();
     const hours=Number($('activity-hours').value);
     if(hours)params.set('from',Math.floor(Date.now()/60000)*60000-hours*3600000);
+    const {start,end}=dateRange();
+    if(start){params.set('from',start);params.set('to',end);}
     if(activityAgent)params.set('agent',activityAgent);
     for(const [name,id] of [['project','project'],['task','task'],['kind','kind'],['q','search'],['summary','mode']]){
       const value=$('am-'+id).value.trim();
@@ -166,7 +178,8 @@ const activityMonitor=(()=>{
     const title=element('div',null,'am-line am-meta');
     const task=taskById(row.task);
     const status={running:'Started',failed:'Failed',done:'Completed',interrupted:'Interrupted',needs_input:'Needs input'}[row.status];
-    title.append(element('strong',agentName(row.agent)),element('span',names[row.kind]||row.kind));
+    title.append(compact?element('strong',agentName(row.agent)):
+      button(agentName(row.agent),()=>selectAgent(row.agent),'am-owner-link'),element('span',names[row.kind]||row.kind));
     if(status) title.append(element('span',status,'am-status'));
     if(row.ms!=null)title.append(element('span',time(row.ms)));
     if(row.tokens!=null)title.append(element('span',fmt.format(row.tokens)+' tokens'));
@@ -246,6 +259,16 @@ const activityMonitor=(()=>{
   function paint() {
     const count=result.totals.reduce((n,v)=>n+v.events,0);
     $('am-total').textContent=fmt.format(count)+(count===1?' event':' events');
+    const stats=$('am-overview');
+    stats.replaceChildren();
+    if(activityAgent && tab==='log' && result.totals.length && !$('am-search').value && !$('am-kind').value && !$('am-mode').value && $('am-errors').getAttribute('aria-pressed')!=='true'){
+      const t=result.totals[0];
+      for(const [label,value] of [['completed',t.completed],['commands',t.commands],['failed events',t.errors],['agent time',time(t.ms)]]){
+        const item=element('span');
+        item.append(element('strong',value),' '+label);
+        stats.append(item);
+      }
+    }
     $('am-more').hidden=!result.more||replay||tab!=='log';
     $('am-steps').hidden=!replay;
     if(tab==='metrics')performance(result.totals);
@@ -343,6 +366,7 @@ const activityMonitor=(()=>{
   }
   function render() {
     if(!loaded || $('activity-page').hidden)return;
+    $('am-date').hidden=$('activity-hours').value!=='custom';
     directory();
     fillFilters();
     current();
@@ -374,6 +398,7 @@ const activityMonitor=(()=>{
     ++generation;
     busy=false;result=null;rows=[];key='';position=0;
     $('am-more').hidden=true;
+    $('am-overview').replaceChildren();
     $('am-total').textContent='Loading…';
     $('activity-feed').replaceChildren();
     warn('');
@@ -413,6 +438,17 @@ const activityMonitor=(()=>{
     return panel;
   }
   function init() {
+    const overview=element('div',null,'am-line');
+    overview.id='am-overview';
+    $('am-desc').after(overview);
+    const date=element('input');
+    date.id='am-date';date.type='date';date.hidden=true;
+    date.setAttribute('aria-label','Activity date');
+    const today=new Date();
+    date.value=date.max=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    date.onchange=()=>{if(!date.value)date.value=date.max;reset();};
+    $('activity-hours').append(new Option('Specific date','custom'));
+    $('activity-hours').after(date);
     const compact=button('Search and filters',()=>{
       const active=$('am-filters').classList.toggle('am-expanded');
       compact.setAttribute('aria-expanded',String(active));
