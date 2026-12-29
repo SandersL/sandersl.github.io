@@ -42,6 +42,10 @@ Open **Tasks → Board** to see planning, active work and delivered results toge
 
 In **Chat**, select a specialist for a direct task or use the coordinator for conversation and splitting work. Open a completed result and choose **Follow up** to use it as a dependency.
 
+Generated images appear inline in the task result, expanded agent results and Chat. Select an image to enlarge it, switch between **Actual size** and **Fit to screen**, or **Download** the original. Close the preview with × or Escape. If an image fails to load, select **Retry**.
+
+The dashboard fetches generated files through your signed-in worker session. PNG, JPEG, WebP and GIF images are supported. External image URLs remain links so opening a result does not contact another site. Project exports include references to worker images. Download the original files separately for offline use.
+
 Save Markdown notes under **Documents**. Search by project or contents, pin notes, preview Markdown and export individual files. Use a note in a task or prompt. **Agents → Default documents** preselects context for a particular agent. Review the document chips before sending. Removing a chip excludes that document for this submission.
 
 Tasks and direct specialist prompts accept up to four documents and text files totaling 64 KiB. Coordinator chat includes document text in the message, with a combined limit of 16,000 characters. Submitted copies remain in the worker's task history even if a local note is edited or deleted.
@@ -66,6 +70,7 @@ All route copies of index.html must match the root page. The static assets have 
 npm install --no-save --package-lock=false playwright
 node _tests/dashboard.cjs
 node _tests/project-board.cjs
+node _tests/task-images.cjs
 ```
 
 Set the SCREENSHOTS environment variable to a directory outside the repository to capture test previews. The checks cover sign-in, workspace isolation, task flows, partial submissions, context, chat, habit check-ins, analytics, backups and responsive layouts. Live worker operation requires the configured API and a valid session.
