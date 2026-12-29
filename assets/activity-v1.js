@@ -311,7 +311,7 @@ const activityMonitor=(()=>{
     finally{if(version===generation)busy=false;}
   }
   async function load(force=false) {
-    if(!visible()||busy||tab==='jobs'||!state.worker?.monitor||(!force&&(!live||replay)))return;
+    if(!visible()||busy||timer||tab==='jobs'||!state.worker?.monitor||(!force&&(!live||replay)))return;
     const params=filters(), query=params.toString(),version=generation;
     if(query===key && result && !force)params.set('check',result.cursor);
     busy=true;
@@ -395,6 +395,7 @@ const activityMonitor=(()=>{
     else if(live&&!replay)load();
   }
   function resetState() {
+    clearTimeout(timer);timer=null;
     ++generation;
     busy=false;result=null;rows=[];key='';position=0;
     $('am-more').hidden=true;
@@ -461,7 +462,11 @@ const activityMonitor=(()=>{
     $('am-mobile').onchange=e=>selectAgent(e.target.value);
     for(const b of $('am-tabs').children)b.onclick=()=>{tab=b.dataset.tab;reset();};
     for(const id of ['activity-hours','am-task','am-project','am-mode','am-kind'])$(id).onchange=()=>reset();
-    $('am-search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>reset(),280);};
+    $('am-search').oninput=()=>{
+      clearTimeout(timer);
+      generation++;busy=false;
+      timer=setTimeout(()=>reset(),280);
+    };
     $('am-errors').onclick=e=>{pressed(e.target,e.target.getAttribute('aria-pressed')!=='true');reset();};
     $('am-clear').onclick=()=>{clearFilters();reset();};
     $('am-replay').onclick=()=>{replay=!replay;reset(true);};
