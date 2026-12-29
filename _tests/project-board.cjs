@@ -7,7 +7,7 @@ const fs=require('node:fs/promises');
 // This fixture handles every request locally, including agent dispatch.
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
-  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const page=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true});
   const errors=[], sent=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
   page.setDefaultTimeout(6500);
@@ -126,6 +126,17 @@ const fs=require('node:fs/promises');
     await click('Clear filters');
     await card('running').locator('.kb-open').click();
     assert.match(await $('#inspect').innerText(),/Check session controls/);
+    await $('#inspect h2').first().click();
+    assert.ok(await $('#inspect').isVisible());
+    // A drag that starts in the task and ends outside is not a backdrop click.
+    await page.mouse.down();
+    await page.mouse.move(4,400,{steps:4});
+    await page.mouse.up();
+    assert.ok(await $('#inspect').isVisible());
+    await page.mouse.click(4,400);
+    await $('#inspect').waitFor({state:'hidden',timeout:1600});
+    assert.ok(page.url().endsWith('/one/Work'));
+    await card('running').locator('.kb-open').click();
     await page.keyboard.press('Escape');
     await $('#inspect').waitFor({state:'hidden'});
     assert.ok(page.url().endsWith('/one/Work'));
@@ -148,7 +159,15 @@ const fs=require('node:fs/promises');
         await snap('mobile');
       }
       await click('List'); await checkWidth();
-      if(width===390)await snap('mobile-list');
+      if(width===390){
+        await snap('mobile-list');
+        await card('review').locator('.kb-open').tap();
+        await $('#inspect').waitFor();
+        await page.touchscreen.tap(3,415);
+        await $('#inspect').waitFor({state:'hidden',timeout:1600});
+        assert.ok(await board.locator('.pr-task-list').isVisible());
+        assert.equal(sent.length,1);
+      }
       await click('Board');
     }
     await click('Overview');

@@ -130,6 +130,11 @@ try {
   await $('#task-priority').selectOption('low');
   await click('#save-draft');
   await $('.kb-open').filter({hasText:'Review the launch'}).click();
+  await $('#inspect').waitFor();
+  await page.mouse.click(5,350);
+  await $('#inspect').waitFor({state:'hidden'});
+  assert.equal(new URL(page.url()).hash,'#tasks');
+  await $('.kb-open').filter({hasText:'Review the launch'}).click();
   await $('#inspect').getByRole('button',{name:'Organize'}).click();
   await $('#org-project').fill('Launch');
   await $('#org-priority').selectOption('high');
@@ -281,7 +286,8 @@ try {
   await $('#day-reviews .day-job').filter({hasText:'Schedule release notes'}).click();
   await $('#inspect').waitFor();
   assert.equal(await $('#inspect').getByText('Approve and queue').isVisible(),true);
-  await page.keyboard.press('Escape');
+  await page.mouse.click(4,350);
+  await $('#inspect').waitFor({state:'hidden'});
   assert.equal(await $('#today-page').isVisible(),true);
   await click('#day-ask');
   assert.equal(await $('#chat-page').isVisible(),true);
