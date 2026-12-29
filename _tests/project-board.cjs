@@ -59,7 +59,7 @@ const fs=require('node:fs/promises');
     await $('#portal-login-form button').click();
     await click('View task board');
     await board.waitFor();
-    assert.equal(await board.locator('.kb-lane').count(),6);
+    assert.equal(await board.locator('.kb-lane:visible').count(),6);
     assert.equal(await board.locator('.kb-card').count(),0);
     await snap('empty');
     const draft=async(stage,agent,title)=>{

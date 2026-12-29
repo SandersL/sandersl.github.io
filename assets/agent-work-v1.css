@@ -1,0 +1,54 @@
+#agent-settings {
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;margin-bottom:20px;overflow-wrap:anywhere
+}
+.work-line,.work-toggle,.work-decisions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.work-line {justify-content:space-between}
+.work-line div {flex:1 1 200px}
+.work-line button,.work-decisions button,.work-editor button {font-size:.89rem;min-height:38px}
+.work-line small {display:block;color:var(--muted);margin-top:3px}
+#agent-settings .muted,.work-editor .muted,.task-outcome .muted {font-size:.88rem;color:var(--muted);margin-top:5px}
+.installed-checks,.installed-checks .work-line {border-top:1px solid var(--border);padding-top:13px;margin-top:14px}
+.installed-checks strong {font-weight:580;font-size:.94rem}
+.work-editor {width:min(600px,100% - 22px)}
+.work-editor textarea {margin:15px 0 10px;resize:vertical;width:100%;font-size:1rem;line-height:1.5}
+.work-editor .task-actions {justify-content:flex-end}
+.work-toggle {font-size:.9rem;flex-wrap:nowrap}
+.work-toggle input {width:18px;height:18px;flex:none}
+.work-decisions,.fold-review {border-top:1px solid var(--border);padding:12px 17px}
+.work-decisions .form-error:empty {display:none}
+.work-decisions .form-error {width:100%}
+.fold-review summary,.work-proof summary {cursor:pointer;color:var(--accent);font-weight:550;font-size:.9rem}
+.work-proof {margin-block:12px;overflow-wrap:anywhere}
+.work-proof p,.work-proof .rich-text {margin-block:8px}
+.work-proof code {font-size:.78rem;white-space:pre-wrap;color:var(--muted)}
+.qa-record {padding:0;list-style:none;font-size:.9rem}
+.qa-record li {border-top:1px solid var(--border);padding:9px 0}
+.qa-record li::first-letter {text-transform:uppercase}
+.qa-fail,.badge.rejected {color:var(--failed)}
+.task-outcome .qa-summary {margin-top:12px;font-size:.95rem}
+.task-outcome > .task-link {margin-top:8px}
+.badge.needs_input {color:#ffda96;background:#48361f}
+.badge.approved {color:var(--done);background:#19372e}
+.badge.pending {color:#d9c2ff;background:#322748}
+.task-outcome:has(+.work-decisions) {padding-bottom:12px}
+#input-inbox {grid-column:1/-1;border-color:#624d31;overflow-wrap:anywhere}
+#input-inbox h2 {color:#ffda96}
+#input-inbox .day-count {margin-left:auto}
+.kb-lane[data-stage="input"],.kb-jump[data-stage="input"] {--stage:#ffca73}
+:is(#board,#pr-board):not(.has-input) :is(.kb-jump,.kb-lane)[data-stage="input"] {display:none}
+#board.has-input {--stage-count:6}
+#pr-board.has-input {--stage-count:7}
+@container board (min-width:950px) {
+  #pr-board.has-input .kb-rail {grid-template-columns:repeat(7,minmax(154px,1fr))}
+}
+@container board (width < 625px) {
+  #board.has-input .kb-jumps {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pr-board.has-input .kb-jump[data-stage=input] {grid-column:1/-1}
+}
+@media(max-width:510px) {
+  #agent-settings {padding:14px}
+  .work-line button {flex:1 1 100%}
+  .work-decisions {gap:6px}
+  .work-decisions button {padding:8px 10px}
+}
