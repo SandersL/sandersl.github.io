@@ -97,10 +97,15 @@ const fs=require('node:fs/promises');
     tasks.unshift(...[
       {id:'running',title:'Evaluate the first week',agent:'auto',status:'running',children},
       {id:'blocked',title:'Combine findings',agent:'general',status:'queued',dependsOn:['failure']},
-      {id:'failure',title:'Verify sync behavior',agent:'qa',status:'failed',error:'Example failure'},
-      {id:'review',title:'Outline the usability study',agent:'ux',status:'done',result:'Study ready.',finishedAt:new Date().toISOString()},
+      {id:'failure',title:'Verify sync behavior',agent:'qa',status:'failed',description:'Test offline sync.',error:'Example failure'},
+      {id:'review',title:'Outline the usability study',agent:'ux',status:'done',finishedAt:new Date().toISOString(),
+        description:'Plan a short test with first-time users.\n'.repeat(60),
+        result:'## First workout study\nRecruit **five new users** to try the workout timer.\n\n1. Start a workout.\n2. Pause and resume the timer.\n3. Save the session.',
+        attachments:['Notes.md'],contextUsed:{revision:1,objective:'Study the first workout.',memory:Array.from({length:60},(_,i)=>({title:'Note '+i,at:now}))},
+        libraryUsage:[{role:'ux',searches:2,reads:1,sources:[{title:'Interviews',opened:true,at:now}]}]},
       {id:'suggested',title:'Compare alternatives',agent:'auto',status:'suggested'},
-      {id:'done',title:'Define the audience',agent:'general',status:'done',finishedAt:'2020-10-02T10:27:00Z',chatId:'done'},
+      {id:'done',title:'Define the audience',agent:'general',status:'done',finishedAt:'2020-10-02T10:27:00Z',chatId:'done',
+        dependsOn:['review'],description:'Describe the target group.',result:'New members.\n\n'.repeat(60)},
       {id:'closed',title:'Retired proposal',agent:'auto',status:'dismissed'}
     ].map(t=>({projectId:'one',createdAt:now,events:[],...t})));
     await card('running').waitFor();
@@ -140,8 +145,35 @@ const fs=require('node:fs/promises');
     await page.keyboard.press('Escape');
     await $('#inspect').waitFor({state:'hidden'});
     assert.ok(page.url().endsWith('/one/Work'));
+    const instructions=$('#inspect .task-instructions');
+    const checkResult=async()=>{
+      assert.equal(await instructions.evaluate(el=>el.open),false);
+      const result=$('#inspect .task-instructions + .task-outcome .rich-text');
+      assert.equal(await result.locator('strong').innerText(),'five new users');
+      assert.ok(await result.evaluate(el=>el.getBoundingClientRect().top < innerHeight / 2));
+      assert.equal(await $('#inspect').evaluate(el=>el.scrollTop),0);
+      assert.deepEqual((await $('#inspect .detail-section > h3').allTextContents()).slice(-3),
+        ['Project context · revision 1','Agent library activity','Next tasks']);
+    };
+    await card('failure').locator('.kb-open').click();
+    assert.equal(await instructions.evaluate(el=>el.open),false);
+    assert.match(await $('#inspect .task-outcome').innerText(),/Example failure/);
+    await page.keyboard.press('Escape');
     await card('review').locator('.kb-open').click();
+    await checkResult();
+    await snap('task-result');
+    await instructions.locator('summary').click();
+    assert.ok(await instructions.locator('p').isVisible());
+    await page.keyboard.press('Enter');
+    assert.equal(await instructions.evaluate(el=>el.open),false);
+    await $('#inspect .related-task').filter({hasText:'Define the audience'}).click();
+    assert.equal(await $('#inspect').evaluate(el=>el.scrollTop),0);
+    assert.match(await $('#inspect .task-outcome').innerText(),/New members/);
+    await page.keyboard.press('Escape');
+    await card('review').locator('.kb-open').click();
+    await instructions.locator('summary').click();
     await $('#inspect').getByRole('button',{name:'Mark reviewed'}).click();
+    assert.equal(await instructions.evaluate(el=>el.open),true);
     await $('#inspect').getByRole('button',{name:'Close task details'}).click();
     assert.equal(await lane('done').locator('.kb-card').count(),2);
     await click('List');
@@ -163,6 +195,10 @@ const fs=require('node:fs/promises');
         await snap('mobile-list');
         await card('review').locator('.kb-open').tap();
         await $('#inspect').waitFor();
+        await checkResult();
+        await snap('mobile-result');
+        await instructions.locator('summary').tap();
+        assert.ok(await instructions.locator('p').isVisible());
         await page.touchscreen.tap(3,415);
         await $('#inspect').waitFor({state:'hidden',timeout:1600});
         assert.ok(await board.locator('.pr-task-list').isVisible());
