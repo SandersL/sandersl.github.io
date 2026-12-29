@@ -2,6 +2,16 @@
 
 A static frontend for a private Task Hub worker. Sign in with your existing dashboard account. The first visit to this version may require signing in again to separate local workspaces by username.
 
+## Agent Activity Monitor
+
+Choose **Activity** for the team timeline or **Agents → View activity** for one agent. A task’s **Agent Activity Monitor** section shows its latest events and any linked plan steps. **Open full activity log** opens its searchable history. Pick **Assignments** to see running, queued and recent work. **Performance** counts recorded events and completed assignments for each agent. Agent time includes simultaneous runs and excludes waiting in the queue.
+
+Open a row to inspect its timestamp, run, command, observed output or other available details. Switch from **Detailed** to **Summary** to focus on milestones and errors. **Live** freezes the log for reading. **Replay** walks through the selected events from oldest to newest without running anything. **Export JSON** downloads all matching pages to your device. Exports may include private output. Treat them as confidential.
+
+**Pause** holds a queued task or interrupts its current attempt. **Resume** restarts it from the beginning. **Redirect** adds your instructions and queues a new attempt. These operations apply to all specialists in that task. Restarted work uses the normal project run allowance. **Stop** ends the task and cannot undo completed work. Related tasks with their own IDs have separate controls.
+
+The private worker retains technical details for 90 days and keeps summary records. Older work shows saved milestones only. The monitor records events reported by the worker. A command may access files without reporting a separate file event. Output can be truncated, and cost is unavailable when the provider supplies no pricing. Common credential patterns are masked, but keep secrets out of tasks. The log excludes private reasoning and project library document bodies.
+
 ## Daily command center
 
 **Today** opens after sign-in at the root of the site and at /today/. The Top three list suggests open personal tasks, taking deadlines and priority into account. Choose priorities to pick, reorder or create personal tasks for today. Save the plan or complete a suggested task to keep that selection for the rest of the local day. Tomorrow starts with fresh suggestions. Tasks stay on the board until you remove them.

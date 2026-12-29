@@ -32,7 +32,9 @@
   <link rel="stylesheet" href="/assets/task-detail-v1.css">
   <link rel="stylesheet" href="/assets/agent-work-v1.css">
   <script src="/assets/agent-work-v1.js" defer></script>
-  <script src="/assets/task-hub-v11.js" defer></script>
+  <link rel="stylesheet" href="/assets/activity-v1.css">
+  <script src="/assets/activity-v1.js" defer></script>
+  <script src="/assets/task-hub-monitor-v1.js" defer></script>
 </head>
 <body>
   <section id="portal-login" class="login-screen">
@@ -237,15 +239,64 @@
       <section id="documents-page" aria-labelledby="documents-heading" hidden></section>
       <section id="activity-page" aria-labelledby="activity-heading" hidden>
         <header class="page-header">
-          <div><h1 id="activity-heading">Agent activity</h1><p>Active assignments stay visible in every time range.</p></div>
-          <label class="range">Show activity from<select id="activity-hours">
-            <option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option>
-            <option value="168">Past 7 days</option><option value="720">Past 30 days</option><option value="0">All time</option>
-          </select></label>
+          <div>
+            <h1 id="activity-heading">Agent Activity Monitor</h1>
+            <p id="am-sync" role="status">Connecting to your worker…</p>
+          </div>
+          <div class="am-line">
+            <select id="activity-hours" aria-label="Activity period">
+              <option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24" selected>Past 24 hours</option>
+              <option value="168">Past 7 days</option><option value="720">Past 30 days</option><option value="2160">Past 90 days</option><option value="0">All time</option>
+            </select>
+            <button class="secondary" id="am-export">Export JSON</button>
+          </div>
         </header>
-        <div class="activity-grid">
-          <section class="panel" aria-label="Agents by activity"><div class="panel-header"><h2>Agents</h2></div><div id="activity-agents"></div></section>
-          <section class="panel" aria-labelledby="activity-owner"><div class="panel-header"><h2 id="activity-owner">All agents</h2></div><div id="activity-feed"></div></section>
+        <div class="am-grid">
+          <aside class="panel am-directory">
+            <header><h2>Agents</h2><small id="am-count"></small></header>
+            <div id="activity-agents"></div>
+          </aside>
+          <div class="am-work">
+            <select id="am-mobile" aria-label="Choose agent"></select>
+            <div class="panel am-profile">
+              <div class="am-person">
+                <div><h2 id="activity-owner">All agents</h2><p id="am-desc"></p></div>
+                <button id="am-live" class="secondary" aria-pressed="true">Live</button>
+              </div>
+              <div id="am-now"></div>
+              <div id="am-tabs" class="am-line">
+                <button data-tab="log" aria-pressed="true">Activity log</button>
+                <button data-tab="jobs" aria-pressed="false">Assignments</button>
+                <button data-tab="metrics" aria-pressed="false">Performance</button>
+              </div>
+            </div>
+            <div id="am-view" class="panel">
+              <div id="am-filters">
+                <div class="am-query">
+                  <input type="search" id="am-search" placeholder="Search commands, files, or output" aria-label="Search events">
+                  <select id="am-kind" aria-label="Event type"></select>
+                  <button class="secondary" aria-pressed="false" id="am-errors">Errors</button>
+                </div>
+                <div class="am-query">
+                  <select id="am-project" aria-label="Project"></select>
+                  <select id="am-task" aria-label="Task"></select>
+                  <button class="quiet" id="am-clear">Reset</button>
+                </div>
+              </div>
+              <div id="am-strip" class="am-line">
+                <strong id="am-total"></strong>
+                <div class="am-line">
+                  <select id="am-mode" aria-label="Log detail"><option value="">Detailed</option><option value="1">Summary</option></select>
+                  <button class="secondary" id="am-replay">Replay</button>
+                </div>
+              </div>
+              <div id="am-steps" class="am-line" hidden></div>
+              <p id="am-warning" role="alert" hidden></p>
+              <div id="activity-feed"></div>
+              <button id="am-more" class="quiet" hidden>Show older events</button>
+            </div>
+            <p id="am-retention"></p>
+          </div>
         </div>
       </section>
       <section id="agents-page" aria-labelledby="agents-heading" hidden>
