@@ -20,8 +20,10 @@ const fs=require('node:fs/promises');
     const members=[{id:'general',role:'Head of Product',enabled:true},{id:'qa',role:'QA Lead',enabled:true},{id:'ux',role:'UX Researcher',enabled:true}];
     const agents=[{id:'coordinator',name:'Coordinator'},{id:'general',name:'Generalist'},{id:'qa',name:'QA Lead'},{id:'ux',name:'UX Researcher'}];
     const now=new Date().toISOString();
-    const project={id:'one',name:'Training App',members,revision:1,status:'active',updatedAt:now,memory:[],events:[],pending:0,seq:1,mission:'Help people understand their training.'};
-    const other={...project,id:'two',name:'Another project'};
+    const codeTargets=[{key:'mobile',label:'Mobile app',repository:'example/app',connected:true,workspace:true,base:'master'},
+      {key:'server',label:'Backend',repository:'example/server',connected:true,workspace:true,base:'main'}];
+    const project={id:'one',daily:20,parallel:2,depth:3,zone:'UTC',repositories:['mobile','server'],name:'Training App',members,revision:1,status:'active',updatedAt:now,memory:[],events:[],pending:0,seq:1,mission:'Help people understand their training.'};
+    const other={...project,repositories:[],id:'two',name:'Another project'};
     const tasks=[{id:'external',title:'Same agent elsewhere',agent:'qa',projectId:'two',status:'running',createdAt:now},
       {id:'unscoped',title:'Personal assignment',agent:'qa',status:'queued',createdAt:now}];
     await page.route('**/*',async r=>{
@@ -35,8 +37,17 @@ const fs=require('node:fs/promises');
       if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
       const answer=json=>r.fulfill({json,headers});
       if(p==='/api/session')return answer({token:'c'.repeat(64)});
-      if(p==='/api/state')return answer({projects:[project,other],tasks,agents,worker:{active:true,concurrency:3,running:1}});
-      if(p==='/api/projects/one')return answer(project);
+      if(p==='/api/state')return answer({projects:[project,other],tasks,agents,workflow:sent.length?undefined:{codeTargets,checks:[]},worker:{active:true,concurrency:3,running:1}});
+      if(p==='/api/projects/one'){
+        if(r.request().method()==='POST'){
+          const data=r.request().postDataJSON();
+          assert.equal(data.op,'edit');
+          assert.deepEqual(data.repositories,['mobile']);
+          assert.equal(data['repository-mobile'],undefined);
+          Object.assign(project,{revision:2,repositories:data.repositories});
+        }
+        return answer(project);
+      }
       if(p==='/api/projects/two')return answer(other);
       if(p==='/api/tasks'){
         const data=r.request().postDataJSON();
@@ -57,7 +68,19 @@ const fs=require('node:fs/promises');
     await $('#portal-username').fill('test');
     await $('#portal-password').fill('fixture');
     await $('#portal-login-form button').click();
+    await click('Settings');
+    const links=page.getByRole('group',{name:'Linked repositories'});
+    assert.equal(await links.locator(':checked').count(),2);
+    await snap('linked-repositories');
+    await links.getByLabel(/Backend/).uncheck();
+    await $('#project-dialog').getByText('Save changes').click();
+    await $('#project-dialog').waitFor({state:'hidden'});
+    assert.deepEqual(project.repositories,['mobile']);
+    await click('Settings');
+    assert.equal(await links.locator(':checked').count(),1);
+    await $('#project-dialog').getByText('Cancel').click();
     await click('View task board');
+    assert.equal(await page.getByText(/Change app code|Change server code/).count(),0);
     await board.waitFor();
     assert.equal(await board.locator('.kb-lane:visible').count(),6);
     assert.equal(await board.locator('.kb-card').count(),0);

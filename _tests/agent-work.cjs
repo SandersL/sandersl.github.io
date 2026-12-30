@@ -51,15 +51,6 @@ const fs=require('node:fs/promises');
         else task.ownerReview=data.op==='accept'?'approved':'pending';
         return answer(task);
       }
-      if(p==='/api/code/files')return answer(['lib/main.dart','test/app_test.dart']);
-      if(p==='/api/code'){
-        assert.equal(data.target,'mobile');
-        assert.equal(data.auto,false);
-        assert.deepEqual(data.paths,['lib/main.dart']);
-        const preview={id:'code',createdAt:now,agent:data.agent,description:data.description,title:'Example change',result:'Proposed example.',ownerReview:'pending',status:'done',
-          delivery:{kind:'patch',environment:'VPS',verified:{ok:true,total:3,passed:3,log:'flutter test example'},repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)}};
-        tasks.unshift(preview);return answer(preview);
-      }
       if(p==='/api/tasks/code/feedback'){tasks[0].ownerReview='approved';return answer(tasks[0]);}
       if(p==='/api/checks'){
         const run={id:'test',check:data.id,agent:'qa-lead',createdAt:now,status:'done',title:checks[0].title,ownerReview:'pending',result:'2 of 2 checks passed.',
@@ -116,11 +107,12 @@ const fs=require('node:fs/promises');
     assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
     await page.keyboard.press('Escape');
     await $('[data-page=agents]').click();
-    await click('Request change · Mobile app');
-    await $('.work-editor textarea').fill('Update the label');
-    await $('.work-editor summary').click();
-    await $('.source-list input').first().check();
-    await click('Start development task');
+    assert.equal(await page.getByText('Request change').count(),0);
+    const proof={kind:'patch',environment:'VPS',verified:{ok:true,total:3,passed:3,log:'flutter test example'},
+      repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)};
+    tasks.unshift({id:'code',createdAt:now,agent:'auto',description:'Update the label',title:'Example change',
+      result:'Proposed example.',ownerReview:'pending',status:'done',delivery:proof});
+    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('code'));});
     await $('#inspect').getByText('3 of 3 tests passed').click();
     await $('#inspect').getByText('flutter test example').waitFor();
     await $('#inspect .patch-preview').waitFor();
@@ -134,6 +126,18 @@ const fs=require('node:fs/promises');
     await click('Approve result');
     await $('#inspect').getByText('Copy request for Codex').waitFor();
     await snap('patch-phone');
+    await page.keyboard.press('Escape');
+    tasks.unshift({...tasks[0],id:'both',ownerReview:'pending',delivery:{kind:'patches',
+      patches:[proof,{...proof,repository:'example/backend'}]}});
+    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('both'));});
+    await $('#inspect').getByText('Download backend patch').waitFor();
+    assert.equal(await $('#inspect .patch-preview').count(),2);
+    assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    await page.keyboard.press('Escape');
+    tasks.unshift({...tasks[0],id:'read',delivery:{kind:'source',references:[{files:['lib/sample.dart'],revision:'a'.repeat(40),repository:'example/mobile'}]}});
+    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('read'));});
+    await $('#inspect').getByText('Files read · example/mobile').click();
+    await $('#inspect').getByText('lib/sample.dart',{exact:false}).waitFor();
     assert.deepEqual(errors,[]);
     console.log('Input inbox, reply, revision, version history, approval, rejection, settings and QA evidence passed.');
   }catch(error){console.log(errors);await snap('work-error');throw error;}
