@@ -21,7 +21,8 @@ const fs=require('node:fs/promises');
   const now=new Date().toISOString();
   const task={id:'qa',createdAt:now,agent:'qa-lead',title:'Check the new build',description:'Test the signed build.',status:'needs_input',question:'Which build should I check?'};
   const tasks=[task];
-  const codeTargets=[{key:'mobile',label:'Mobile app',repository:'owner/example',connected:true,workspace:true,base:'master'}];
+  const codeTargets=[{key:'mobile',label:'Mobile app',repository:'owner/example',connected:true,workspace:true,base:'master'},
+    {key:'server',label:'Backend',repository:'example/backend',connected:true,workspace:true,base:'main'}];
   const patch='diff --git a/lib/main.dart b/lib/main.dart\n-old\n+<em>new</em>\n';
   const history=[];
   const settings={revision:0,rules:'Give a concise answer.',autoReview:false};
@@ -108,33 +109,32 @@ const fs=require('node:fs/promises');
     await page.keyboard.press('Escape');
     await $('[data-page=agents]').click();
     assert.equal(await page.getByText('Request change').count(),0);
-    const proof={kind:'patch',environment:'VPS',verified:{ok:true,total:3,passed:3,log:'flutter test example'},
-      repository:codeTargets[0].repository,patch,revision:'b'.repeat(40),digest:'c'.repeat(64)};
+    const proof={kind:'patch',verify:'Open the weekly review.',verified:{ok:true,log:'Private run'},patch};
     tasks.unshift({id:'code',createdAt:now,agent:'auto',description:'Update the label',title:'Example change',
-      result:'Proposed example.',ownerReview:'pending',status:'done',delivery:proof});
+      result:'The review is easier to read.',ownerReview:'pending',status:'done',delivery:proof,
+      publication:{state:'opened',links:{server:{repository:'example/backend',number:8}}}});
     await page.evaluate(async()=>{await refresh(true);goToTask(taskById('code'));});
-    await $('#inspect').getByText('3 of 3 tests passed').click();
-    await $('#inspect').getByText('flutter test example').waitFor();
-    await $('#inspect .patch-preview').waitFor();
-    assert.equal(await $('#inspect .patch-preview em').count(),0);
-    assert.ok((await $('#inspect .added').textContent()).includes('<em>new</em>'));
-    assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
-    assert.equal(await page.getByText('Copy request for Codex').count(),0);
-    const patchFile=page.waitForEvent('download');
-    await click('Download patch');
-    assert.equal(await fs.readFile(await (await patchFile).path(),'utf8'),patch);
+    await $('#inspect').getByText('Open the weekly review.').waitFor();
+    assert.equal(await $('#inspect a').filter({hasText:'Server pull request #8'}).getAttribute('href'),'https://github.com/example/backend/pull/8');
+    assert.equal(await $('#inspect .patch-preview').count(),0);
+    assert.doesNotMatch(await $('#inspect').innerText(),/Private run|Download patch|Copy request for Codex|Review & deploy/);
     await click('Approve result');
-    await $('#inspect').getByText('Copy request for Codex').waitFor();
-    await snap('patch-phone');
-    await page.keyboard.press('Escape');
-    tasks.unshift({...tasks[0],id:'both',ownerReview:'pending',delivery:{kind:'patches',
-      patches:[proof,{...proof,repository:'example/backend'}]}});
-    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('both'));});
-    await $('#inspect').getByText('Download backend patch').waitFor();
-    assert.equal(await $('#inspect .patch-preview').count(),2);
+    await $('#inspect').getByText('Review & deploy on GitHub').waitFor();
     assert.ok(await $('#inspect').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+    await snap('developer-phone');
     await page.keyboard.press('Escape');
-    tasks.unshift({...tasks[0],id:'read',delivery:{kind:'source',references:[{files:['lib/sample.dart'],revision:'a'.repeat(40),repository:'example/mobile'}]}});
+    tasks.unshift({...tasks[0],id:'both',ownerReview:'pending',delivery:{kind:'patches',patches:[proof,proof]},
+      publication:{state:'opened',links:{mobile:{repository:'owner/example',number:4},server:{repository:'example/backend',number:9}}}});
+    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('both'));});
+    await $('#inspect').getByText('App pull request #4').waitFor();
+    await $('#inspect').getByText('Server pull request #9').waitFor();
+    assert.equal(await $('#inspect .patch-preview').count(),0);
+    await page.keyboard.press('Escape');
+    tasks.unshift({...tasks[0],id:'plan',status:'needs_input',question:'Change storage?',result:'',delivery:null,planApproval:{text:'Change storage?'}});
+    await page.evaluate(async()=>{await refresh(true);goToTask(taskById('plan'));});
+    await $('#inspect').getByText('Approve plan').waitFor();
+    await page.keyboard.press('Escape');
+    tasks.unshift({...tasks[1],id:'read',delivery:{kind:'source',references:[{files:['lib/sample.dart'],revision:'a'.repeat(40),repository:'example/mobile'}]}});
     await page.evaluate(async()=>{await refresh(true);goToTask(taskById('read'));});
     await $('#inspect').getByText('Files read · example/mobile').click();
     await $('#inspect').getByText('lib/sample.dart',{exact:false}).waitFor();
